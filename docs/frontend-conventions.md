@@ -38,8 +38,9 @@ src/
 ```
 
 - **라우트와 화면** — `app/**/page.tsx`는 라우트 진입점이고, `src/screens`는 해당 페이지 전체를 구성하는 화면 컴포넌트를 담는다. 하위 페이지를 추가할 때는 `app` 아래의 상대 폴더 경로를 `src/screens`에도 그대로 사용한다. 예를 들어 `app/prayers/[id]/page.tsx`에 대응하는 화면은 `src/screens/prayers/[id]/PrayerDetailPage.tsx`에 둔다. 하위 경로가 없는 루트 페이지(`app/page.tsx`)는 현재 `src/screens/home/HomePage.tsx`에 대응한다.
-- **컴포넌트 단위** — `src/components`의 UI 컴포넌트는 버튼, 배지, 입력 필드처럼 한 가지 역할을 맡는 작은 단위(atomic)로 작성한다. 페이지별 배치와 컴포넌트 조합은 해당 경로의 화면 컴포넌트에서 담당한다.
+- **컴포넌트 단위** — `src/screens`에는 화면 전체의 배치와 조합을 담당하는 컴포넌트를 둔다. 카드, 필터, 배너, 내비게이션 등 그 외 UI 컴포넌트는 화면 전용이어도 `src/components/commons` 또는 `src/components/features/<기능>`에 둔다. 관련 스타일은 해당 컴포넌트와 함께 관리한다.
 - **기능 폴더의 진입점** — 외부에서 사용하는 항목은 해당 폴더의 `index.ts`에서 다시 export한다. 사용하는 쪽은 `@/screens/home`, `@/stores/layouts`처럼 폴더 경로로 import한다.
+- **유틸 함수** — 화면별 유틸 함수는 `src/libs/utils/<화면 경로>/index.ts` 한 파일에 모은다. 예: `src/libs/utils/prayer-posts/index.ts`.
 - **스토어 파일** — 같은 화면에서 쓰더라도 독립적으로 관리하는 상태는 파일을 나눈다. 예를 들어 `stores/layouts/`에는 `modal.ts`, `bottomSheet.ts`, `index.ts`를 둔다.
 
 ### 컴포넌트 배치 기준
@@ -48,7 +49,7 @@ src/
 |---|---|---|
 | `components/commons/` | 특정 서비스 기능을 몰라도 props와 콜백만으로 동작하는 범용 UI를 둔다. 처음에는 폴더 안에 파일을 바로 둔다. | `Button`, `BottomSheet`, 제목과 뒤로가기 콜백을 받는 `Header` |
 | `components/features/<기능>/` | 알림 조회·읽음 처리나 광고 SDK 연동처럼 특정 기능의 동작을 담은 UI를 기능별로 묶고, `index.ts`에서 공개한다. | `notifications/NotificationModal.tsx`, `ads/GoogleAdsense.tsx` |
-| `screens/<라우트 경로>/` | 페이지 배치와 조합을 담당한다. 그 페이지에서만 의미가 있는 UI도 화면 옆에 둔다. | `home/HomePage.tsx`, `home/HomePrayerSummary.tsx` |
+| `screens/<라우트 경로>/` | 페이지 배치와 조합을 담당한다. 하위 UI 컴포넌트는 `src/components`에서 가져와 조합한다. | `home/HomePage.tsx`, `prayer-posts/PrayerPostsPage.tsx` |
 | `components/providers/` | 앱 전체에 라이브러리 설정과 컨텍스트를 제공한다. | `AppProviders.tsx` |
 
 예를 들어 홈에서 알림을 열 때, 공통 `BottomSheet`는 `opened`, `onClose`, `children`을 받아 패널을 표시한다. `NotificationModal`은 그 패널에 알림 목록과 읽음 동작을 연결한다. 홈 화면은 `@/components/features/notifications`에서 모달을 가져와 알림 버튼과 함께 배치한다.
