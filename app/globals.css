@@ -9,7 +9,6 @@
 
 :root {
   --app-shell-max-width: 85.375rem;
-  --page-gutter: 1rem;
 }
 
 * {
@@ -32,15 +31,5 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin-inline: auto;
-  padding: env(safe-area-inset-top) max(var(--page-gutter), env(safe-area-inset-right))
-    env(safe-area-inset-bottom) max(var(--page-gutter), env(safe-area-inset-left));
   background: var(--mantine-color-body);
 }
-
-/* 태블릿과 분할 화면에서는 가용 너비에 맞춰 안쪽 여백을 늘린다. */
-@media (min-width: 37.5rem) {
-  :root {
-    --page-gutter: clamp(1rem, 3vw, 2.5rem);
-  }
-}
-
