@@ -2,6 +2,8 @@ import { create } from 'zustand';
 
 interface PrayerFiltersState {
   group: string;
+  mine: boolean;
+  setMine: (mine: boolean) => void;
   selectedCategories: string[];
   term: string | null;
   onlyPrayed: boolean;
@@ -14,7 +16,7 @@ interface PrayerFiltersState {
 }
 
 export const usePrayerFiltersStore = create<PrayerFiltersState>(set => ({
-  group: '유비크 3셀', selectedCategories: [], term: null, onlyPrayed: false, scrollY: 0,
+  group: '유비크 3셀', mine: false, setMine: mine => set({ mine, group: '', scrollY: 0 }), selectedCategories: [], term: null, onlyPrayed: false, scrollY: 0,
   setGroup: group => set({ group }),
   setSelectedCategories: value => set(state => ({ selectedCategories: typeof value === 'function' ? value(state.selectedCategories) : value })),
   setTerm: value => set(state => ({ term: typeof value === 'function' ? value(state.term) : value })),

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ColorSchemeScript } from "@mantine/core";
-import { AppProviders, ServiceWorkerRegistration } from "@/components/providers";
+import { AppProviders } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,7 +25,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <AppProviders>
-          <ServiceWorkerRegistration />
           <div className="app-shell">{children}</div>
         </AppProviders>
       </body>
