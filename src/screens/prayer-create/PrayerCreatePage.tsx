@@ -4,86 +4,89 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
 import { ConfirmationDialog } from '@/components/commons/ConfirmationDialog';
+import { ApiFeedback } from '@/components/commons/ApiFeedback';
 import { PrayerCreateFields, PrayerCreateHeader, PrayerCreateResult } from '@/components/features/prayer-create';
-import { defaultPrayerValues, expandsPrayerAudience, prayerCreateSchema, readSavedPrayers, savePrayer } from '@/libs/utils/prayer-create';
-import { demoPrayerPosts } from '@/libs/mocks/prayerPosts';
+import { defaultPrayerValues, expandsPrayerAudience, prayerCreateSchema } from '@/libs/utils/prayer-create';
+import { getApiErrorCode, getApiErrorMessage, prayerApi, toPrayerWrite, toSavedPrayer } from '@/libs/apis';
+import { useInvalidatePrayers, usePrayerDetail, usePrayerOptions } from '@/libs/queries/prayers';
 import type { PrayerCreateValues, SavedPrayer } from '@/types/prayerCreate';
+import type { PrayerDetail, PrayerOptions } from '@/types/prayerApi';
 import styles from './PrayerCreatePage.module.css';
 
 interface Props { prayerId?: string }
 export function PrayerCreatePage({ prayerId }: Props) {
+  const options = usePrayerOptions();
+  const detail = usePrayerDetail(prayerId);
   const router = useRouter();
-  const form = useForm<PrayerCreateValues>({ defaultValues: defaultPrayerValues, resolver: zodResolver(prayerCreateSchema), mode: 'onChange' });
-  const { reset, formState: { isDirty, isValid, isSubmitting } } = form;
-  const [existing, setExisting] = useState<SavedPrayer>();
+  if (options.isPending || (prayerId && detail.isPending)) return <main className={styles.message}><ApiFeedback pending /></main>;
+  if (options.error || (prayerId && detail.error)) return <main className={styles.message}><ApiFeedback error={options.error ?? detail.error} retry={() => { void options.refetch(); if (prayerId) void detail.refetch(); }} /><button onClick={() => router.push('/prayer-posts')}>목록으로</button></main>;
+  if (prayerId && !detail.data?.post.isMine) return <main className={styles.message}><p role="alert">작성자만 수정할 수 있어요.</p><button onClick={() => router.push('/prayer-posts')}>목록으로</button></main>;
+  return <PrayerEditor key={prayerId ?? 'new'} options={options.data!} initial={prayerId ? detail.data : undefined} />;
+}
+
+function PrayerEditor({ options, initial }: { options: PrayerOptions; initial?: PrayerDetail }) {
+  const router = useRouter();
+  const [existing, setExisting] = useState<SavedPrayer | undefined>(() => initial ? toSavedPrayer(initial.post) : undefined);
   const [saved, setSaved] = useState<SavedPrayer>();
-  const [ready, setReady] = useState(!prayerId);
   const [error, setError] = useState('');
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [conflict, setConflict] = useState(false);
   const [confirm, setConfirm] = useState<'discard' | 'expand' | null>(null);
   const [pending, setPending] = useState<PrayerCreateValues>();
-
-  useEffect(() => {
-    if (!prayerId) return;
-    const timer = window.setTimeout(() => {
-      try {
-        let prayer = readSavedPrayers().find(item => item.id === prayerId);
-        const demo = demoPrayerPosts.find(item => item.id === prayerId && item.isMine);
-        if (!prayer && demo) {
-          prayer = { id: demo.id, createdAt: `${demo.createdAt}T00:00:00+09:00`, updatedAt: `${demo.createdAt}T00:00:00+09:00`, values: { title: demo.title, body: demo.body, categories: demo.categories, otherCategory: '', term: demo.term === '중기' ? 'medium' : demo.term === '장기' ? 'long' : 'short', visibility: 'cell', group: demo.group } };
-        }
-        if (!prayer) { setLoadFailed(true); setError('수정할 기도제목을 찾을 수 없어요.'); }
-        else { setExisting(prayer); reset(prayer.values); }
-      } catch { setLoadFailed(true); setError('저장한 기도제목을 불러오지 못했어요.'); }
-      setReady(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [prayerId, reset]);
+  const form = useForm<PrayerCreateValues>({ defaultValues: existing?.values ?? {
+    ...defaultPrayerValues, group: options.groups[0] ? String(options.groups[0].id) : '',
+    visibility: options.groups.length ? 'cell' : 'private',
+  }, resolver: zodResolver(prayerCreateSchema), mode: 'onChange' });
+  const { reset, formState: { isDirty, isValid, isSubmitting } } = form;
+  const invalidate = useInvalidatePrayers();
+  const mutation = useMutation({ mutationFn: ({ values, confirmed }: { values: PrayerCreateValues; confirmed: boolean }) => {
+    const body = toPrayerWrite(values, existing, confirmed);
+    return existing ? prayerApi.edit(existing.id, body) : prayerApi.create(body);
+  }, onSuccess: invalidate });
 
   useEffect(() => {
     if (!isDirty || saved) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+    const beforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', beforeUnload);
+    return () => window.removeEventListener('beforeunload', beforeUnload);
   }, [isDirty, saved]);
-
   const close = () => {
-    if (isDirty && !saved) setConfirm('discard');
-    else router.push('/prayer-posts');
+    if (mutation.isPending) return;
+    if (isDirty && !saved) setConfirm('discard'); else router.push('/prayer-posts');
   };
-  const persist = (values: PrayerCreateValues) => {
+  const persist = async (values: PrayerCreateValues, confirmed = false) => {
     try {
-      const prayer = savePrayer(values, existing);
-      setSaved(prayer);
-      reset(prayer.values);
-      setError('');
-    } catch { setError('저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해주세요.'); }
+      const detail = await mutation.mutateAsync({ values, confirmed });
+      const prayer = toSavedPrayer(detail.post);
+      setSaved(prayer); reset(prayer.values); setError(''); setConflict(false);
+    } catch (e) {
+      if (getApiErrorCode(e) === 'AUDIENCE_EXPANSION_CONFIRMATION_REQUIRED') { setPending(values); setConfirm('expand'); }
+      else { setError(getApiErrorMessage(e)); setConflict(getApiErrorCode(e) === 'STALE_PRAYER'); }
+    }
   };
-  const submit = (values: PrayerCreateValues) => {
-    if (existing && expandsPrayerAudience(existing.values, values)) {
-      setPending(values);
-      setConfirm('expand');
-    } else persist(values);
+  const reload = async () => {
+    if (!existing) return;
+    try {
+      const detail = await prayerApi.detail(existing.id);
+      const latest = toSavedPrayer(detail.post); setExisting(latest); reset(latest.values); setError(''); setConflict(false);
+    } catch (e) { setError(getApiErrorMessage(e)); }
   };
-
-  return (
-    <div className={styles.page}>
-      <PrayerCreateHeader editing={Boolean(existing || prayerId)} onClose={close} />
-      {!ready ? <p className={styles.message}>기도제목을 불러오고 있어요.</p> : saved ? <PrayerCreateResult prayer={saved} editing={Boolean(existing)} onEdit={() => { setExisting(saved); setSaved(undefined); }} /> : loadFailed ? <div className={styles.message}><p role="alert">{error}</p><button onClick={() => router.push('/prayer-posts')}>목록으로 돌아가기</button></div> : <FormProvider {...form}>
-        <form className={styles.form} onSubmit={form.handleSubmit(submit)} noValidate>
-          <PrayerCreateFields createdAt={existing?.createdAt} />
-          <p className={styles.demo}>예시 화면 · 입력한 내용은 이 브라우저에만 저장됩니다.</p>
-          {error && <p className={styles.error} role="alert">{error}</p>}
-          <footer className={styles.footer}><button className={styles.submit} type="submit" disabled={!isValid || isSubmitting}>{existing ? '수정 완료' : '올리기'}</button></footer>
-        </form>
-      </FormProvider>}
-      <ConfirmationDialog opened={confirm !== null} title={confirm === 'discard' ? '작성을 그만둘까요?' : '공개 범위를 변경할까요?'} description={confirm === 'discard' ? '지금 나가면 작성 중인 내용이 사라져요.' : '이전에 볼 수 없었던 사람도 이 기도제목을 볼 수 있게 돼요.'} confirmLabel={confirm === 'discard' ? '나가기' : '변경하고 저장'} cancelLabel={confirm === 'discard' ? '계속 쓰기' : '다시 확인하기'} onCancel={() => { setConfirm(null); setPending(undefined); }} onConfirm={() => {
-        const action = confirm;
-        setConfirm(null);
-        if (action === 'discard') router.push('/prayer-posts');
-        else if (pending) { persist(pending); setPending(undefined); }
-      }} />
-    </div>
-  );
+  return <div className={styles.page}>
+    <PrayerCreateHeader editing={Boolean(existing)} onClose={close} />
+    {saved ? <PrayerCreateResult prayer={saved} editing={Boolean(existing)} onEdit={() => { setExisting(saved); setSaved(undefined); }} /> : <FormProvider {...form}>
+      <form className={styles.form} onSubmit={form.handleSubmit(values => {
+        if (existing && expandsPrayerAudience(existing.values, values)) { setPending(values); setConfirm('expand'); }
+        else return persist(values);
+      })} noValidate>
+        <fieldset disabled={mutation.isPending} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}><PrayerCreateFields createdAt={existing?.createdAt} options={options} /></fieldset>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {conflict && <button type="button" onClick={() => void reload()}>입력한 내용을 버리고 최신 내용 불러오기</button>}
+        <footer className={styles.footer}><button className={styles.submit} type="submit" disabled={!isValid || isSubmitting || mutation.isPending}>{mutation.isPending ? '저장 중…' : existing ? '수정 완료' : '올리기'}</button></footer>
+      </form>
+    </FormProvider>}
+    <ConfirmationDialog opened={confirm !== null} title={confirm === 'discard' ? '작성을 그만둘까요?' : '공개 범위를 변경할까요?'} description={confirm === 'discard' ? '지금 나가면 작성 중인 내용이 사라져요.' : '이전에 볼 수 없었던 사람도 이 기도제목을 볼 수 있게 돼요.'}
+      confirmLabel={confirm === 'discard' ? '나가기' : '변경하고 저장'} cancelLabel={confirm === 'discard' ? '계속 쓰기' : '다시 확인하기'}
+      onCancel={() => { setConfirm(null); setPending(undefined); }} onConfirm={() => { const action = confirm; setConfirm(null); if (action === 'discard') router.push('/prayer-posts'); else if (pending) { void persist(pending, true); setPending(undefined); } }} />
+  </div>;
 }

@@ -1,10 +1,12 @@
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { PrayerCreateValues } from '@/types/prayerCreate';
-import { getPrayerAudience, getPrayerEndDate, needsPrayerGroup, prayerCategories, prayerGroups, prayerTerms, prayerVisibilities } from '@/libs/utils/prayer-create';
+import { getPrayerAudience, getPrayerEndDate, needsPrayerGroup, prayerTerms, prayerVisibilities } from '@/libs/utils/prayer-create';
+import type { PrayerOptions } from '@/types/prayerApi';
+import { visibilityCodes } from '@/libs/apis';
 import styles from './PrayerCreate.module.css';
 
-interface Props { createdAt?: string }
-export function PrayerCreateFields({ createdAt }: Props) {
+interface Props { createdAt?: string; options: PrayerOptions }
+export function PrayerCreateFields({ createdAt, options }: Props) {
   const { register, control, setValue, formState: { errors } } = useFormContext<PrayerCreateValues>();
   const values = useWatch({ control }) as PrayerCreateValues;
   const toggleCategory = (category: string) => setValue('categories', values.categories.includes(category) ? values.categories.filter(item => item !== category) : [...values.categories, category], { shouldDirty: true, shouldValidate: true });
@@ -24,7 +26,7 @@ export function PrayerCreateFields({ createdAt }: Props) {
       </div>
       <fieldset className={styles.fieldset}>
         <legend>카테고리 <span>필수 · 여러 개 선택 가능</span></legend>
-        <div className={styles.chips}>{prayerCategories.map(category => <button type="button" key={category} className={`${styles.chip} ${values.categories.includes(category) ? styles.selected : ''}`} aria-pressed={values.categories.includes(category)} onClick={() => toggleCategory(category)}>{category}</button>)}</div>
+        <div className={styles.chips}>{options.categories.map(category => <button type="button" key={category} className={`${styles.chip} ${values.categories.includes(category) ? styles.selected : ''}`} aria-pressed={values.categories.includes(category)} onClick={() => toggleCategory(category)}>{category}</button>)}</div>
         {errors.categories && <p className={styles.error} role="alert">{errors.categories.message}</p>}
         {values.categories.includes('기타') && <div className={styles.other}>
           <label htmlFor="other-category">기타 카테고리 <span>필수</span></label>
@@ -42,16 +44,18 @@ export function PrayerCreateFields({ createdAt }: Props) {
       </fieldset>
       <fieldset className={styles.fieldset}>
         <legend>공개 범위</legend>
-        <div className={styles.visibilityList}>{prayerVisibilities.map(item => <label key={item.value} className={`${styles.visibility} ${values.visibility === item.value ? styles.selected : ''}`}>
-          <input type="radio" value={item.value} {...register('visibility')} />
+        <div className={styles.visibilityList}>{prayerVisibilities.filter(item => options.visibilities.includes(visibilityCodes[item.value])).map(item => <label key={item.value} className={`${styles.visibility} ${values.visibility === item.value ? styles.selected : ''}`}>
+          <input type="radio" value={item.value} disabled={item.value === 'intercession' && !options.intercessionAvailable} {...register('visibility')} />
           <span className={styles.icon} aria-hidden="true">{item.icon}</span><span><strong>{item.label}</strong><span className={styles.visibilityDescription}>{item.description}</span></span>
         </label>)}</div>
       </fieldset>
       {needsPrayerGroup(values.visibility) && <fieldset className={styles.fieldset}>
         <legend>올릴 그룹</legend>
-        <div className={styles.chips}>{prayerGroups.map(group => <label key={group} className={`${styles.chip} ${values.group === group ? styles.selected : ''}`}><input type="radio" value={group} {...register('group')} />{group}</label>)}</div>
+        <div className={styles.chips}>{options.groups.map(group => <label key={group.id} className={`${styles.chip} ${values.group === String(group.id) ? styles.selected : ''}`}><input type="radio" value={String(group.id)} {...register('group')} />{group.name}</label>)}</div>
       </fieldset>}
-      <div className={styles.audience} aria-live="polite"><strong>👀 누가 볼 수 있나요</strong><p>{getPrayerAudience(values)}</p></div>
+      {!options.intercessionAvailable && <p className={styles.hint}>중보기도 요청은 현재 준비 중이에요.</p>}
+      {errors.group && <p className={styles.error} role="alert">{errors.group.message}</p>}
+      <div className={styles.audience} aria-live="polite"><strong>👀 누가 볼 수 있나요</strong><p>{getPrayerAudience(values, options.groups.find(group => String(group.id) === values.group)?.name ?? '선택한 그룹')}</p></div>
     </div>
   );
 }

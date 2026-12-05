@@ -16,6 +16,6 @@ export interface SavedPrayer {
   values: PrayerCreateValues;
   createdAt: string;
   updatedAt: string;
-  version?: number;
-  groupName?: string;
+  version: number;
+  groupName: string;
 }

@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import type { PrayerCreateValues, PrayerVisibility, SavedPrayer } from '@/types/prayerCreate';
+import type { PrayerCreateValues, PrayerVisibility } from '@/types/prayerCreate';
 
 export const prayerCategories = ['건강', '가족', '재정', '진로·직장', '관계', '신앙', '기타'] as const;
-export const prayerGroups = ['유비크 3셀', 'IT사역팀'] as const;
 export const prayerTerms = [
   { value: 'short', label: '단기', description: '1~2개월', days: 60 },
   { value: 'medium', label: '중기', description: '6개월', days: 182 },
@@ -27,24 +26,24 @@ export const prayerCreateSchema = z.object({
   if (values.categories.includes('기타') && !values.otherCategory.trim()) {
     context.addIssue({ code: 'custom', path: ['otherCategory'], message: '기타 카테고리를 입력해주세요.' });
   }
-  if (needsPrayerGroup(values.visibility) && !prayerGroups.some(group => group === values.group)) {
+  if (needsPrayerGroup(values.visibility) && !/^[1-9]\d*$/.test(values.group)) {
     context.addIssue({ code: 'custom', path: ['group'], message: '올릴 그룹을 선택해주세요.' });
   }
 });
 
 export const defaultPrayerValues: PrayerCreateValues = {
-  title: '', body: '', categories: [], otherCategory: '', term: 'short', visibility: 'cell', group: prayerGroups[0],
+  title: '', body: '', categories: [], otherCategory: '', term: 'short', visibility: 'cell', group: '',
 };
 
 export function needsPrayerGroup(visibility: PrayerVisibility) {
   return visibility === 'cell' || visibility === 'leaders';
 }
 
-export function getPrayerAudience(values: PrayerCreateValues) {
+export function getPrayerAudience(values: PrayerCreateValues, groupName = values.group) {
   switch (values.visibility) {
     case 'private': return '이 기도제목은 나만 볼 수 있어요.';
-    case 'leaders': return `${values.group}의 리더·부리더와 사역자가 볼 수 있어요.`;
-    case 'cell': return `${values.group}의 구성원과 사역자가 볼 수 있어요.`;
+    case 'leaders': return `${groupName}의 리더·부리더와 사역자가 볼 수 있어요.`;
+    case 'cell': return `${groupName}의 구성원과 사역자가 볼 수 있어요.`;
     case 'intercession': return '중보기도팀과 사역자가 볼 수 있어요.';
   }
 }
@@ -61,21 +60,4 @@ export function expandsPrayerAudience(previous: PrayerCreateValues, next: Prayer
   if (previous.visibility === 'private') return true;
   if (previous.visibility === next.visibility) return needsPrayerGroup(next.visibility) && previous.group !== next.group;
   return !(previous.visibility === 'cell' && next.visibility === 'leaders' && previous.group === next.group);
-}
-
-const storageKey = 'ubique-demo-created-prayers';
-export function readSavedPrayers(): SavedPrayer[] {
-  const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-  if (!Array.isArray(parsed)) return [];
-  return parsed.filter((item): item is SavedPrayer => item && typeof item.id === 'string'
-    && typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt))
-    && typeof item.updatedAt === 'string' && prayerCreateSchema.safeParse(item.values).success);
-}
-
-export function savePrayer(values: PrayerCreateValues, existing?: SavedPrayer): SavedPrayer {
-  const now = new Date().toISOString();
-  const saved = { id: existing?.id ?? crypto.randomUUID(), values: { ...values, otherCategory: values.categories.includes('기타') ? values.otherCategory : '' }, createdAt: existing?.createdAt ?? now, updatedAt: now };
-  const prayers = readSavedPrayers();
-  localStorage.setItem(storageKey, JSON.stringify([saved, ...prayers.filter(prayer => prayer.id !== saved.id)]));
-  return saved;
 }
