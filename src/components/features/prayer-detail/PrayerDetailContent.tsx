@@ -1,12 +1,13 @@
 import type { PrayerPost } from '@/types/prayerPost';
 import { formatPrayerDate } from '@/libs/utils/prayer-detail';
+import { visibilityLabels } from '@/libs/apis';
 import styles from './PrayerDetail.module.css';
 
 interface Props { post: PrayerPost; daysRemaining: number | null }
 export function PrayerDetailContent({ post, daysRemaining }: Props) {
   const updates = post.updates?.length ? post.updates : post.answer ? [{ type: 'answer' as const, text: post.answer, date: '' }] : [];
   return <>
-    <div className={styles.tags}>{post.categories.map(category => <span key={category}>{category}</span>)}<span>{post.term}{daysRemaining !== null && ` · ${daysRemaining > 0 ? `D-${daysRemaining}` : '기간 종료'}`}</span><span className={styles.scope}>👥 셀</span></div>
+    <div className={styles.tags}>{post.categories.map(category => <span key={category}>{category}</span>)}<span>{post.term}{daysRemaining !== null && ` · ${daysRemaining > 0 ? `D-${daysRemaining}` : '기간 종료'}`}</span><span className={styles.scope}>{visibilityLabels[post.visibility]}</span></div>
     <h2 className={styles.postTitle}>{post.title}</h2>
     <div className={styles.author}><span className={styles.avatar} style={{ background: post.color }} aria-hidden="true">{post.author.slice(-2)}</span><div><strong>{post.author}</strong><p>{post.group} · {formatPrayerDate(post.createdAt)} 작성</p></div></div>
     {post.body && <div className={styles.body}>{post.body}</div>}

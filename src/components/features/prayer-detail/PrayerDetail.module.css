@@ -35,3 +35,7 @@
 .counter { margin: 5px 0 16px; text-align: right; color: var(--prayer-muted); font-size: 12px; }
 .error { color: #b03d45; font-size: 13px; }
 @media (min-width: 600px) { .header { min-height: 100px; } .postTitle { font-size: 26px; } .body { padding: 24px; font-size: 18px; } .avatar { flex-basis: 46px; height: 46px; } }
+
+.heart { padding: 16px; margin-top: 12px; border: 1px solid var(--prayer-border); border-radius: 14px; background: white; }
+.heart p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.heart small { color: var(--prayer-muted); }

@@ -46,7 +46,7 @@ export function PrayerPostsPage() {
         onCategoryToggle={category => setSelectedCategories(previous => previous.includes(category) ? previous.filter(item => item !== category) : [...previous, category])}
         onTermToggle={value => setTerm(previous => previous === value ? null : value)} />}
       <ApiFeedback pending={list.isPending} error={list.error} retry={() => void list.refetch()} />
-      {!list.isError && <div className={styles.list} aria-label="기도제목 목록">{posts.map(post => <PrayerPostCard key={post.id} post={post} count={post.prayerCount} prayedToday={Boolean(post.prayedToday)}
+      {!list.isError && <div className={styles.list} aria-label="기도제목 목록">{posts.map(post => <PrayerPostCard key={post.id} post={post} count={post.prayerCount} prayedToday={post.prayedToday}
         pending={pray.isPending && pray.variables === post.id}
         onPray={() => pray.mutate(post.id, { onSuccess: result => setNotice(result.added ? '함께 기도해주셔서 감사해요.' : '오늘은 이미 기도했어요.'), onError: error => setNotice(getApiErrorMessage(error)) })}
         onOpen={() => { setScrollY(window.scrollY); router.push(`/prayer-detail?id=${encodeURIComponent(post.id)}&from=list`); }} />)}</div>}
