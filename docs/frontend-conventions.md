@@ -64,7 +64,7 @@ src/
 
 예를 들어 기도제목 작성 바텀시트의 **열림 상태**는 Zustand가, **작성 중인 내용과 검증 오류**는 React Hook Form과 Zod가 담당한다. **저장 요청과 저장 후 목록 갱신**은 TanStack Query가 담당한다.
 
-현재 구현 범위는 Query Provider와 모달·바텀시트 스토어까지다. 도메인별 쿼리와 폼은 해당 기능을 개발할 때 위 기준을 적용한다.
+현재 기도 목록·상세·옵션·응답 소식·받은 마음은 `libs/queries/prayers`의 TanStack Query로 관리한다. 작성·수정·마음 전송은 RHF/Zod와 mutation을 사용한다. Zustand에는 그룹 ID·필터·스크롤 같은 UI 상태만 둔다. [API 연동 안내](api-integration.md)를 참고한다.
 
 ## 4. 파일명과 코드 작성
 
