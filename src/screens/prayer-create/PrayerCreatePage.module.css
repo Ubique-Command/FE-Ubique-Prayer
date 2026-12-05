@@ -1,0 +1,22 @@
+.page {
+  --prayer-bg: #f8f6f0;
+  --prayer-ink: #282530;
+  --prayer-muted: #817b8d;
+  --prayer-primary: #51488a;
+  --prayer-border: #e6dfd4;
+  max-width: 780px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  color: var(--prayer-ink);
+  background: var(--prayer-bg);
+}
+.page button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.page button:focus-visible, .page input:focus-visible, .page textarea:focus-visible, .page a:focus-visible { outline: 3px solid var(--prayer-primary); outline-offset: 3px; }
+.form { padding: 16px 16px calc(116px + env(safe-area-inset-bottom)); }
+.footer { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(780px, 100%); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--prayer-bg); border-top: 1px solid var(--prayer-border); z-index: 2; }
+.submit { width: 100%; min-height: 52px; padding: 13px; border: 0; border-radius: 15px; background: var(--prayer-primary); color: #fff; font-size: 18px !important; font-weight: 700 !important; }
+.submit:disabled { background: #b3aec5; cursor: default; }
+.demo { margin: 20px 0 0; color: var(--prayer-muted); font-size: 12px; text-align: center; }
+.error { color: #b03d45; font-size: 14px; }
+.message { padding: 40px 20px; text-align: center; }
+@media (min-width: 600px) { .form { padding-inline: 28px; padding-top: 24px; } .footer { padding-inline: 28px; } }
