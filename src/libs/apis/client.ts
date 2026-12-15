@@ -4,6 +4,15 @@ import { getAccessToken, notifyAuthenticationExpired } from '@/libs/auth/session
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
   timeout: 10_000,
+  withCredentials: true,
+});
+
+apiClient.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    const accessToken = window.sessionStorage.getItem("ubique_access_token");
+    if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+  return config;
 });
 apiClient.interceptors.request.use(config => {
   const token = getAccessToken();

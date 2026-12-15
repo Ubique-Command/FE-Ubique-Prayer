@@ -1,0 +1,28 @@
+import { Stack, Text, Title } from "@mantine/core";
+import { KakaoLoginButton } from "@/components/features/auth";
+import styles from "./EntryScreen.module.css";
+
+export function EntryScreen() {
+  return (
+    <main className={styles.page}>
+      <section className={styles.frame} aria-labelledby="entry-title">
+        <Stack gap={0} className={styles.brand}>
+          <Text className={styles.eyebrow}>유비크 기도 플랫폼</Text>
+          <Title id="entry-title" order={1} className={styles.title}>
+            한 편의 글처럼,
+            <br />
+            서로의 기도를 품어요
+          </Title>
+          <Text className={styles.description}>
+            셀과 사역팀이 기도제목을 나누고
+            <br />
+            함께 기도하는 곳이에요.
+          </Text>
+        </Stack>
+        <Stack gap={0} className={styles.actions}>
+          <KakaoLoginButton />
+        </Stack>
+      </section>
+    </main>
+  );
+}

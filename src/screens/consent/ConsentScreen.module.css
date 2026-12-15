@@ -1,0 +1,26 @@
+.page { min-height: 100dvh; display: flex; justify-content: center; background: var(--app-color-page); color: var(--app-color-text); }
+.frame { width: min(100%, var(--app-shell-max-width)); height: min(var(--app-shell-height), 100dvh); min-height: 640px; display: flex; flex-direction: column; background: var(--app-color-surface); }
+.nav { height: 56px; flex: none; padding: 0 12px; display: flex; align-items: center; }
+.backButton { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--app-color-text); font-size: 24px; line-height: 1; text-decoration: none; }
+.backButton:hover { background: var(--app-color-fill); }
+.content { flex: 1; padding: 8px 24px 0; overflow-y: auto; display: flex; flex-direction: column; }
+.title { margin: 0; color: var(--app-color-text); font-family: var(--app-font-serif); font-size: 24px; font-weight: 700; line-height: 1.4; }
+.description { margin: 10px 0 0; color: var(--app-color-muted); font-size: 14px; line-height: 1.7; }
+.checklist { margin-top: 22px; }
+.row { position: relative; min-height: 52px; padding: 10px 0; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--app-color-border); }
+.allRow { border-bottom-color: var(--app-color-text); cursor: pointer; }
+.itemControl { position: relative; flex: 1; min-height: 32px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.row input { position: absolute; width: 22px; height: 22px; margin: 0; opacity: 0; cursor: pointer; }
+.checkmark { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--app-color-border-strong); border-radius: 6px; background: var(--app-color-white); }
+.row input:checked + .checkmark { border-color: var(--app-color-text); background: var(--app-color-text); }
+.row input:checked + .checkmark::after { width: 6px; height: 10px; border: solid var(--app-color-white); border-width: 0 2px 2px 0; content: ""; transform: rotate(45deg) translate(-1px, -1px); }
+.row input:focus-visible + .checkmark { outline: 2px solid var(--app-color-text); outline-offset: 3px; }
+.allLabel { font-size: 14px; font-weight: 700; }
+.itemLabel { flex: 1; font-size: 14px; }
+.viewButton { padding: 8px 0 8px 8px; border: 0; background: transparent; color: var(--app-color-muted); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.viewButton:disabled { color: var(--app-color-muted); cursor: not-allowed; opacity: .65; }
+.footer { position: sticky; bottom: 0; margin-top: auto; padding: 40px 0 26px; background: linear-gradient(transparent, var(--app-color-surface) 28%); }
+.submitButton { min-height: 48px; border: 1px solid var(--app-color-accent); border-radius: 999px; background: var(--app-color-white); color: var(--app-color-accent); font-size: 15px; font-weight: 700; }
+.submitButton:hover { background: var(--app-color-brand-soft); }
+.submitButton:disabled { border-color: var(--app-color-border-strong); background: var(--app-color-white); color: var(--app-color-muted); opacity: 1; }
+@media (max-width: 420px) { .frame { width: 100%; height: 100dvh; min-height: 640px; } .footer { padding-bottom: max(26px, env(safe-area-inset-bottom)); } }
