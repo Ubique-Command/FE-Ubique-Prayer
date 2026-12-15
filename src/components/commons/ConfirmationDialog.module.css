@@ -1,0 +1,8 @@
+.dialog { width: min(420px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 20px; background: #fff; color: #282530; box-shadow: 0 10px 40px #0002; }
+.dialog::backdrop { background: #28253066; }
+.dialog h2 { margin: 0 0 12px; font-size: 20px; }
+.dialog p { color: #817b8d; line-height: 1.6; }
+.actions { display: flex; gap: 8px; margin-top: 24px; }
+.actions button { flex: 1; padding: 12px; border: 0; border-radius: 10px; font: inherit; cursor: pointer; background: #f0ece5; color: #282530; }
+.actions button:last-child { background: #51488a; color: #fff; }
+.actions button:focus-visible { outline: 3px solid #51488a; outline-offset: 3px; }

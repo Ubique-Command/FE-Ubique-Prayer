@@ -1,0 +1,1 @@
+export { PrayerDetailPage } from './PrayerDetailPage';

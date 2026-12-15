@@ -1,0 +1,1 @@
+export { PrayerPostsPage } from './PrayerPostsPage';
