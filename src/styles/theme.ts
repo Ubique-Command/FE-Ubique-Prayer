@@ -1,22 +1,24 @@
-import { createTheme, MantineColorsTuple } from "@mantine/core";
+import { createTheme, type MantineColorsTuple } from "@mantine/core";
 
 const brand: MantineColorsTuple = [
-  "#f1f8f5",
-  "#e4f0e9",
-  "#c6e1d1",
-  "#a6d2b9",
-  "#8ac5a5",
-  "#78b996",
-  "#6daf8b",
-  "#5a9674",
-  "#4b8666",
-  "#3b7556",
+  "#e6f2f1",
+  "#cce5e3",
+  "#b3d9d6",
+  "#99ccc8",
+  "#80bfbb",
+  "#66b3ad",
+  "#4da6a0",
+  "#339993",
+  "#00857e",
+  "#006e68",
 ];
 
 export const theme = createTheme({
   primaryColor: "brand",
   colors: { brand },
-  fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  fontFamily: '"Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  headings: {
+    fontFamily: '"Noto Serif KR", Georgia, serif',
+  },
   defaultRadius: "md",
 });
-

@@ -1,176 +1,163 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Button, Stack, Text, Title } from "@mantine/core";
-// GET /api/community-units/cells 요청 구현은 src/libs/apis/communityUnits.ts의 getActiveCells에 있습니다.
-import { getActiveCells } from "@/libs/apis";
-import styles from "./SignupScreen.module.css";
-
-const TEAMS = ["예배팀", "미디어팀"];
+import { useEffect, useRef, useState } from "react";
+import { Button, Text, Title } from "@mantine/core";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
+import {
+  SignupCellSelector,
+  SignupMemberFields,
+  SignupTeamSelector,
+} from "@/components/features/signup";
+import { completeSignup, getSignupProfile } from "@/libs/apis";
+import { useActiveCells } from "@/libs/queries/communityUnits";
+import { formatPhoneNumber, signupFormSchema, type SignupFormValues } from "@/libs/utils/signup";
+import styles from "@/components/features/signup/Signup.module.css";
 
 export function SignupScreen() {
-  const [cellId, setCellId] = useState<number | null>(null);
-  const [teams, setTeams] = useState<string[]>([]);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const router = useRouter();
   const [notice, setNotice] = useState("");
-
-  // 화면이 열리면 React Query가 getActiveCells()를 실행해 활성 셀 목록을 가져옵니다.
-  // HTTP 메서드와 URL 경로를 바꾸려면 src/libs/apis/communityUnits.ts를 수정하세요.
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasKakaoEmail, setHasKakaoEmail] = useState(false);
+  const signupTicketRef = useRef<string | null>(null);
+  const profileRequestRef = useRef<ReturnType<typeof getSignupProfile> | null>(null);
+  // GET /api/community-units/cells 조회는 useActiveCells 쿼리로 관리합니다.
+  const { data: cells = [], isLoading: isCellsLoading, isError: isCellsError } = useActiveCells();
   const {
-    data: cells = [],
-    isLoading: isCellsLoading,
-    isError: isCellsError,
-  } = useQuery({
-    queryKey: ["communityUnits", "cells"],
-    queryFn: getActiveCells,
+    control,
+    getValues,
+    handleSubmit,
+    register,
+    setValue,
+    formState: { errors, isValid },
+  } = useForm<SignupFormValues>({
+    resolver: zodResolver(signupFormSchema),
+    mode: "onChange",
+    defaultValues: { unitId: 0, teams: [], name: "", phone: "" },
   });
+  const selectedUnitId = useWatch({ control, name: "unitId" });
+  const selectedTeams = useWatch({ control, name: "teams" });
+  const canStart = isValid && cells.some((cell) => cell.unitId === selectedUnitId)
+    && !isCellsLoading && !isCellsError && !isProfileLoading && !isSubmitting && hasKakaoEmail;
 
-  const validPhone = /^01\d-?\d{3,4}-?\d{4}$/.test(phone.trim());
-  const canStart =
-    cellId !== null &&
-    cells.some((item) => item.unitId === cellId) &&
-    Boolean(name.trim()) &&
-    validPhone;
+  useEffect(() => {
+    const signupTicket = signupTicketRef.current
+      ?? new URLSearchParams(window.location.hash.slice(1)).get("signupTicket");
+    if (!signupTicket) {
+      setNotice("카카오 인증 정보가 없거나 만료되었습니다. 카카오 로그인을 다시 진행해주세요.");
+      return;
+    }
+
+    signupTicketRef.current = signupTicket;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+
+    let isMounted = true;
+    setIsProfileLoading(true);
+    const profileRequest = profileRequestRef.current ?? getSignupProfile(signupTicket);
+    profileRequestRef.current = profileRequest;
+    profileRequest
+      .then((profile) => {
+        if (!isMounted) return;
+        if (profile.name) setValue("name", profile.name, { shouldValidate: true });
+        if (profile.phoneNumber) setValue("phone", formatPhoneNumber(profile.phoneNumber), { shouldValidate: true });
+        setHasKakaoEmail(profile.hasEmail);
+        setNotice(!profile.hasEmail
+          ? "카카오에서 이메일을 받지 못했습니다. 카카오 동의항목을 확인하고 다시 로그인해주세요."
+          : profile.name || profile.phoneNumber
+            ? "카카오에서 제공된 정보를 불러왔습니다. 필요하면 수정해주세요."
+            : "카카오에서 이름과 휴대폰 정보를 받지 못했습니다. 직접 입력해주세요.");
+      })
+      .catch(() => {
+        if (isMounted) setNotice("가입 티켓이 만료되었거나 유효하지 않습니다. 카카오 로그인을 다시 진행해주세요.");
+      })
+      .finally(() => {
+        if (isMounted) setIsProfileLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, [setValue]);
 
   function toggleTeam(team: string) {
-    setTeams((current) =>
-      current.includes(team)
-        ? current.filter((item) => item !== team)
-        : [...current, team],
-    );
+    const currentTeams = getValues("teams");
+    const nextTeams = currentTeams.includes(team)
+      ? currentTeams.filter((currentTeam) => currentTeam !== team)
+      : [...currentTeams, team];
+    setValue("teams", nextTeams, { shouldDirty: true, shouldValidate: true });
+  }
+
+  async function onSubmit(values: SignupFormValues) {
+    const signupTicket = signupTicketRef.current;
+    if (!signupTicket) {
+      setNotice("가입 인증 정보가 없습니다. 카카오 로그인을 다시 진행해주세요.");
+      return;
+    }
+    setIsSubmitting(true);
+    setNotice("");
+    try {
+      const tokens = await completeSignup({
+        signupTicket,
+        name: values.name.trim(),
+        phone: values.phone.replace(/\D/g, ""),
+        unitId: values.unitId,
+        teamNames: values.teams,
+      });
+      window.sessionStorage.setItem("ubique_access_token", tokens.accessToken);
+      router.replace("/home");
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response?.status === 403) {
+        setNotice("교회 명단에서 정보를 확인하지 못했습니다. 관리자에게 문의해주세요.");
+      } else if (isAxiosError(error) && error.response?.status === 409) {
+        setNotice("이미 가입되었거나 연결된 계정입니다. 로그인을 다시 시도해주세요.");
+      } else if (isAxiosError(error) && error.response?.status === 412) {
+        setNotice("카카오에서 이메일을 제공하지 않아 가입할 수 없습니다. 카카오 동의항목을 확인해주세요.");
+      } else {
+        setNotice("회원가입을 완료하지 못했습니다. 입력한 정보를 확인하고 다시 시도해주세요.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <main className={styles.page}>
       <section className={styles.frame} aria-labelledby="signup-title">
         <header className={styles.nav}>
-          <a className={styles.backButton} href="/" aria-label="뒤로 가기">‹</a>
-          <Title id="signup-title" order={1} className={styles.navTitle}>
-            소속 · 정보 입력
-          </Title>
+          <Link className={styles.backButton} href="/consent" aria-label="약관 동의로 돌아가기">‹</Link>
+          <Title id="signup-title" order={1} className={styles.navTitle}>소속 · 정보 입력</Title>
           <span className={styles.navSpacer} aria-hidden="true" />
         </header>
-
-        <div className={styles.content}>
-          <Stack gap={0} className={styles.intro}>
-            <Text className={styles.eyebrow}>SIGN UP · 03</Text>
-            <Title order={2} className={styles.title}>
-              함께 기도할 공동체를
-              <br />
-              선택해주세요
-            </Title>
-            <Text className={styles.description}>
-              소속 셀을 선택하고 회원 정보를 확인해주세요.
-            </Text>
-          </Stack>
-
-          <section className={styles.group} aria-labelledby="cell-label">
-            <div className={styles.labelRow}>
-              <h2 id="cell-label" className={styles.label}>소속 셀</h2>
-              <span className={styles.required}>필수</span>
-            </div>
-            <div className={styles.pickGrid} role="group" aria-label="소속 셀 선택">
-              {isCellsLoading ? (
-                <Text className={styles.help}>셀 목록을 불러오는 중이에요.</Text>
-              ) : isCellsError ? (
-                <Text role="alert" className={styles.help}>
-                  셀 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
-                </Text>
-              ) : cells.length === 0 ? (
-                <Text className={styles.help}>가입할 수 있는 활성 셀이 없어요.</Text>
-              ) : (
-                cells.map((item) => (
-                  <button
-                    key={item.unitId}
-                    type="button"
-                    className={`${styles.pick} ${cellId === item.unitId ? styles.selected : ""}`}
-                    aria-pressed={cellId === item.unitId}
-                    onClick={() => { setCellId(item.unitId); setNotice(""); }}
-                  >
-                    {item.name}
-                  </button>
-                ))
-              )}
-            </div>
-          </section>
-
-          <section className={styles.group} aria-labelledby="team-label">
-            <div className={styles.labelRow}>
-              <h2 id="team-label" className={styles.label}>소속 팀 · 그룹</h2>
-              <span className={styles.optional}>선택</span>
-            </div>
-            <div className={styles.pickGrid} role="group" aria-label="소속 팀 및 그룹 선택">
-              {TEAMS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`${styles.pick} ${teams.includes(item) ? styles.selected : ""}`}
-                  aria-pressed={teams.includes(item)}
-                  onClick={() => toggleTeam(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className={styles.group} aria-label="회원 정보">
-            <label className={styles.field}>
-              <span className={styles.labelRow}>
-                <span className={styles.label}>이름</span>
-                <span className={styles.kakaoTag}>카카오 정보 확인</span>
-              </span>
-              <input
-                name="name"
-                type="text"
-                autoComplete="name"
-                value={name}
-                onChange={(event) => { setName(event.target.value); setNotice(""); }}
-                placeholder="이름을 입력해주세요"
-                required
-              />
-            </label>
-            <label className={styles.field}>
-              <span className={styles.labelRow}>
-                <span className={styles.label}>휴대폰 번호</span>
-                <span className={styles.kakaoTag}>카카오 정보 확인</span>
-              </span>
-              <input
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                inputMode="tel"
-                value={phone}
-                onChange={(event) => { setPhone(event.target.value); setNotice(""); }}
-                placeholder="010-0000-0000"
-                aria-describedby="phone-help"
-                required
-              />
-              <span id="phone-help" className={styles.help}>
-                휴대폰 번호는 010-0000-0000 형식으로 입력해주세요.
-              </span>
-            </label>
-          </section>
-
+        <form className={styles.content} onSubmit={handleSubmit(onSubmit)} noValidate>
+          <div className={styles.intro}>
+            <Title order={2} className={styles.title}>어느 셀에서<br />함께하고 있나요?</Title>
+          </div>
+          <SignupCellSelector
+            cells={cells}
+            isLoading={isCellsLoading}
+            isError={isCellsError}
+            selectedUnitId={selectedUnitId}
+            onSelect={(unitId) => {
+              setValue("unitId", unitId, { shouldDirty: true, shouldValidate: true });
+              setNotice("");
+            }}
+          />
+          <SignupTeamSelector selectedTeams={selectedTeams} onToggle={toggleTeam} />
+          <SignupMemberFields register={register} errors={errors} onChange={() => setNotice("")} />
+          {isProfileLoading && <Text role="status" className={styles.notice}>카카오 정보를 불러오는 중입니다.</Text>}
           {notice && <Text role="status" className={styles.notice}>{notice}</Text>}
-
           <div className={styles.footer}>
-            <Button
-              type="button"
-              className={styles.submitButton}
-              fullWidth
-              disabled={!canStart || isCellsLoading || isCellsError}
-              onClick={() => setNotice("회원정보 저장 API가 연결되면 가입을 완료할 수 있어요.")}
-            >
+            <Button type="submit" className={styles.submitButton} fullWidth disabled={!canStart} loading={isSubmitting}>
               시작하기
             </Button>
           </div>
-        </div>
+        </form>
       </section>
     </main>
   );
 }
+
+
 
 

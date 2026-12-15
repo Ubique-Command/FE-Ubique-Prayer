@@ -11,7 +11,7 @@ export async function getActiveCells(): Promise<CommunityUnitOption[]> {
     "/api/community-units/cells",
   );
 
-  console.log("getActiveCells() response:", response.data);
-
   return response.data;
 }
+
+

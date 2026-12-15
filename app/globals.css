@@ -1,20 +1,48 @@
 @import "@mantine/core/styles.css";
 
 :root {
-  --app-shell-max-width: 480px;
+  --app-shell-max-width: 390px;
+  --app-shell-height: 844px;
+  --app-color-page: #efeeea;
+  --app-color-background: #ffffff;
+  --app-color-surface: #ffffff;
+  --app-color-surface-muted: #fafaf8;
+  --app-color-fill: #f2f2f0;
+  --app-color-chip: #f4f4f2;
+  --app-color-text: #222222;
+  --app-color-muted: #6b6b6b;
+  --app-color-placeholder: #9a9a9a;
+  --app-color-accent: #00857e;
+  --app-color-brand: #00857e;
+  --app-color-brand-hover: #006e68;
+  --app-color-brand-soft: #e6f2f1;
+  --app-color-brand-outline: #8dc5c1;
+  --app-color-border: #ededed;
+  --app-color-border-strong: #d6d6d6;
+  --app-color-border-hover: #b8d9d6;
+  --app-color-text-strong: #222222;
+  --app-color-white: #ffffff;
+  --app-color-error: #b42318;
+  --app-color-kakao: #fee500;
+  --app-color-kakao-hover: #f4dc00;
+  --app-color-kakao-text: #191600;
+  --app-shadow-card: 0 6px 18px rgb(0 0 0 / 10%);
+  --app-font-sans: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  --app-font-serif: "Noto Serif KR", Georgia, serif;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  min-height: 100%;
-}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
 
 body {
   margin: 0;
-  background: var(--mantine-color-gray-0);
+  background: var(--app-color-page);
+  color: var(--app-color-text);
+  font-family: var(--app-font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--app-color-text); outline-offset: 2px; }
