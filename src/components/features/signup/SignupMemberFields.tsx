@@ -21,6 +21,11 @@ export function SignupMemberFields({ register, errors, onChange }: SignupMemberF
         <input {...register("phone", { onChange })} type="tel" autoComplete="tel" inputMode="tel" placeholder="010-0000-0000" aria-invalid={Boolean(errors.phone)} />
         {errors.phone?.message && <span className={styles.error} role="alert">{errors.phone.message}</span>}
       </label>
+      <label className={styles.field}>
+        <span className={styles.labelRow}><span className={styles.label}>생년월일</span></span>
+        <input {...register("birth", { onChange })} type="date" autoComplete="bday" aria-invalid={Boolean(errors.birth)} />
+        {errors.birth?.message && <span className={styles.error} role="alert">{errors.birth.message}</span>}
+      </label>
     </section>
   );
 }

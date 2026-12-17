@@ -25,7 +25,7 @@ export function SignupScreen() {
   const [hasKakaoEmail, setHasKakaoEmail] = useState(false);
   const signupTicketRef = useRef<string | null>(null);
   const profileRequestRef = useRef<ReturnType<typeof getSignupProfile> | null>(null);
-  // GET /api/community-units/cells 조회는 useActiveCells 쿼리로 관리합니다.
+  // 소속 셀 목록 조회
   const { data: cells = [], isLoading: isCellsLoading, isError: isCellsError } = useActiveCells();
   const {
     control,
@@ -37,7 +37,7 @@ export function SignupScreen() {
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
     mode: "onChange",
-    defaultValues: { unitId: 0, teams: [], name: "", phone: "" },
+    defaultValues: { unitId: 0, teams: [], name: "", phone: "", birth: "" },
   });
   const selectedUnitId = useWatch({ control, name: "unitId" });
   const selectedTeams = useWatch({ control, name: "teams" });
@@ -64,15 +64,16 @@ export function SignupScreen() {
         if (!isMounted) return;
         if (profile.name) setValue("name", profile.name, { shouldValidate: true });
         if (profile.phoneNumber) setValue("phone", formatPhoneNumber(profile.phoneNumber), { shouldValidate: true });
+        if (profile.birth) setValue("birth", profile.birth, { shouldValidate: true });
         setHasKakaoEmail(profile.hasEmail);
         setNotice(!profile.hasEmail
           ? "카카오에서 이메일을 받지 못했습니다. 카카오 동의항목을 확인하고 다시 로그인해주세요."
           : profile.name || profile.phoneNumber
-            ? "카카오에서 제공된 정보를 불러왔습니다. 필요하면 수정해주세요."
-            : "카카오에서 이름과 휴대폰 정보를 받지 못했습니다. 직접 입력해주세요.");
+            ? "카카오에서 제공된 정보를 불러왔습니다."
+            : "카카오에서 이름과 휴대폰 정보를 불러오지 못했습니다. 직접 입력해주세요.");
       })
       .catch(() => {
-        if (isMounted) setNotice("가입 티켓이 만료되었거나 유효하지 않습니다. 카카오 로그인을 다시 진행해주세요.");
+        if (isMounted) setNotice("카카오 로그인이 만료되었거나 유효하지 않습니다. 카카오 로그인을 다시 진행해주세요.");
       })
       .finally(() => {
         if (isMounted) setIsProfileLoading(false);
@@ -101,11 +102,12 @@ export function SignupScreen() {
         signupTicket,
         name: values.name.trim(),
         phone: values.phone.replace(/\D/g, ""),
+        birth: values.birth || null,
         unitId: values.unitId,
         teamNames: values.teams,
       });
       window.sessionStorage.setItem("ubique_access_token", tokens.accessToken);
-      router.replace("/home");
+      router.replace("/prayer-posts");
     } catch (error: unknown) {
       if (isAxiosError(error) && error.response?.status === 403) {
         setNotice("교회 명단에서 정보를 확인하지 못했습니다. 관리자에게 문의해주세요.");

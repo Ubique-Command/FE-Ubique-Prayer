@@ -5,6 +5,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 export type SignupProfile = {
   name: string | null;
   phoneNumber: string | null;
+  birth: string | null;
   hasEmail: boolean;
 };
 
@@ -12,6 +13,7 @@ export type SignupPayload = {
   signupTicket: string;
   name: string;
   phone: string;
+  birth: string | null;
   unitId: number;
   teamNames: string[];
 };
