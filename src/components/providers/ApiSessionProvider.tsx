@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePrayerFiltersStore } from '@/stores/prayer-posts';
 import { setAccessToken } from '@/libs/auth/session';
+import { AdminLoginHotspot } from '@/components/features/admin-login/AdminLoginHotspot';
 import styles from './ApiSessionProvider.module.css';
 
 interface Session { userId: number; role: string }
@@ -59,9 +60,12 @@ export function ApiSessionProvider({ children }: { children: React.ReactNode }) 
   }, [client]);
 
   if (!pathname.startsWith('/prayer-')) return <>{children}</>;
-  if (!development) return <div className={styles.message}>로그인이 필요해요. 소셜 로그인 연결 후 이용할 수 있어요.</div>;
+  if (!development) return <>
+    {pathname === '/prayer-posts' && <div className={styles.toolbarRow}><AdminLoginHotspot /></div>}
+    <div className={styles.message}>로그인이 필요해요. 소셜 로그인 연결 후 이용할 수 있어요.</div>
+  </>;
   return <>
-    <div className={styles.toolbar}><label>로컬 개발 계정 <select aria-label="로컬 개발 계정" value={session?.role ?? 'member'} disabled={switching} onChange={event => void chooseRole(event.target.value)}>{roles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
+    <div className={styles.toolbarRow}>{pathname === '/prayer-posts' && <AdminLoginHotspot />}<div className={styles.toolbar}><label>로컬 개발 계정 <select aria-label="로컬 개발 계정" value={session?.role ?? 'member'} disabled={switching} onChange={event => void chooseRole(event.target.value)}>{roles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div></div>
     {error ? <div className={styles.message} role="alert"><p>{error}</p><button onClick={() => void chooseRole(session?.role ?? 'member')}>다시 연결</button></div>
       : session ? <SessionContext.Provider value={session}><div key={session.userId}>{children}</div></SessionContext.Provider>
         : <div className={styles.message} role="status">인증을 연결하고 있어요.</div>}
