@@ -10,10 +10,10 @@ export function usePrayerOptions() {
   const { userId } = useApiSession();
   return useQuery({ queryKey: ['prayers', userId, 'options'], queryFn: ({ signal }) => prayerApi.options(signal), refetchOnWindowFocus: true });
 }
-export function usePrayerList(params: PrayerListParams) {
+export function usePrayerList(params: PrayerListParams, enabled = true) {
   const { userId } = useApiSession();
   return useInfiniteQuery({
-    queryKey: ['prayers', userId, 'list', params], initialPageParam: 0,
+    enabled, queryKey: ['prayers', userId, 'list', params], initialPageParam: 0,
     queryFn: ({ pageParam, signal }) => prayerApi.list(params, pageParam, signal),
     getNextPageParam: last => (last.page + 1) * last.size < last.total ? last.page + 1 : undefined,
     refetchOnWindowFocus: true,

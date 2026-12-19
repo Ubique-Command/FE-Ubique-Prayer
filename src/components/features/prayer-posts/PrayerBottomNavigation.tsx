@@ -1,13 +1,19 @@
+import { PrayerIcon } from './PrayerIcon';
+import type { PrayerNavigationRole } from '@/types/prayerApi';
 import styles from './PrayerPosts.module.css';
 
-interface Props { mine: boolean; onTogether: () => void; onMyPosts: () => void; onMyPage: () => void }
-
-export function PrayerBottomNavigation({ mine, onTogether, onMyPosts, onMyPage }: Props) {
-  return (
-    <nav className={styles.navigation} aria-label="하단 메뉴">
-      <button aria-current={!mine ? 'page' : undefined} onClick={onTogether}><span aria-hidden="true">🙏</span>함께 기도</button>
-      <button aria-current={mine ? 'page' : undefined} onClick={onMyPosts}><span aria-hidden="true">📝</span>내 기도제목</button>
-      <button onClick={onMyPage}><span aria-hidden="true">👤</span>MY</button>
-    </nav>
-  );
+export type PrayerTab = 'home' | 'mine' | 'mycell' | 'cells' | 'me';
+interface Props { active: PrayerTab; role?: PrayerNavigationRole; onChange: (tab: PrayerTab) => void }
+export function PrayerBottomNavigation({ active, role, onChange }: Props) {
+  const items: { id: PrayerTab; label: string; icon: 'home' | 'book' | 'user' | 'people' | 'chart' }[] = [
+    { id: 'home', label: '홈', icon: 'home' },
+    ...(role === 'CLERGY' ? [{ id: 'cells' as const, label: '셀 현황', icon: 'chart' as const }] : []),
+    { id: 'mine', label: '내 기도', icon: 'book' },
+    ...(role === 'CELL_LEADER' ? [{ id: 'mycell' as const, label: '내 셀', icon: 'people' as const }] : []),
+    { id: 'me', label: '나', icon: 'user' },
+  ];
+  return <nav className={styles.navigation} aria-label="하단 메뉴">
+    {items.map(item => <button key={item.id} aria-current={active === item.id ? 'page' : undefined}
+      onClick={() => onChange(item.id)}><PrayerIcon name={item.icon} />{item.label}</button>)}
+  </nav>;
 }

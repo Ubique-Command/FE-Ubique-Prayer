@@ -1,24 +1,22 @@
-import { Box, Text } from '@mantine/core';
 import type { PrayerPost } from '@/types/prayerPost';
+import { PrayerIcon } from './PrayerIcon';
 import styles from './PrayerPosts.module.css';
 
 interface Props { post: PrayerPost; prayedToday: boolean; pending: boolean; count: number; onPray: () => void; onOpen: () => void }
+const visibility = { PRIVATE: '나만 보기', UNIT_LEADERS: '셀리더, 팀리더만', UNIT_MEMBERS: '그룹', INTERCESSION: '중보기도팀' };
 export function PrayerPostCard({ post, prayedToday, count, pending, onPray, onOpen }: Props) {
-  return (
-    <Box component="article" className={styles.card}>
-      <button className={styles.cardContent} onClick={onOpen} aria-label={`${post.title} 상세 보기`}>
-        <span className={styles.tags}>{[...post.categories, post.term].map(tag => <span className={styles.tag} key={tag}>{tag}</span>)}</span>
-        <Text component="h2" className={styles.cardTitle}>{post.title}</Text>
-        <Text className={styles.description}>{post.body}</Text>
-        {post.answer && <Text className={styles.answer}>🙌 {post.answer}</Text>}
-      </button>
-      <div className={styles.cardFooter}>
-        <span className={styles.avatar} style={{ background: post.color }} aria-hidden="true">{post.author.slice(-2)}</span>
-        <div className={styles.authorInfo}><Text fw={700}>{post.author}{post.isMine && <span className={styles.muted}> (나)</span>}</Text>
-          <Text className={styles.metadata}>🙏 {count}{post.isMine && post.heartCount ? `　💌 ${post.heartCount}` : ''}　{post.createdAt.slice(5, 10).replace('-', '.')}</Text>
-        </div>
-        {post.isMine ? <span className={styles.ownPost}>내 기도제목</span> : <button className={styles.prayButton} disabled={prayedToday || pending} onClick={onPray}>{pending ? '기록 중…' : prayedToday ? '✓ 오늘 기도함' : '🙏 기도했어요'}</button>}
-      </div>
-    </Box>
-  );
+  const answered = post.status === 'ANSWERED';
+  return <article className={styles.card}>
+    <button className={styles.cardContent} onClick={onOpen} aria-label={`${post.title} 상세 보기`}>
+      <span className={styles.tags}>{[answered ? '응답' : '', ...post.categories].filter(Boolean).join(' · ')}</span>
+      <h2 className={styles.cardTitle}>{post.title}</h2>
+      <p className={styles.description}>{answered ? post.answer : post.body || '내용 없이 제목만 나눈 기도예요.'}</p>
+    </button>
+    <div className={styles.cardFooter}>
+      <span className={styles.metadata}>{post.author}<span>·</span>{['PRIVATE', 'UNIT_LEADERS'].includes(post.visibility) && <PrayerIcon name="lock" />}<span>{visibility[post.visibility]}</span><span>·</span><time dateTime={post.createdAt}>{post.createdAt.slice(5, 10).replace('-', '.')}</time></span>
+      {post.isMine ? <span className={styles.quiet}>내 기도제목 · {count}번 기도 받음</span>
+        : answered ? <span className={styles.quiet}>{count}번 함께 기도했어요</span>
+        : <button className={`${styles.prayButton} ${prayedToday ? styles.prayed : ''}`} disabled={prayedToday || pending} aria-pressed={prayedToday} onClick={onPray}><PrayerIcon name={prayedToday ? 'check' : 'pray'} />{pending ? '기록 중…' : prayedToday ? '기도했어요' : '함께 기도'}<span className={styles.count}>{count}</span></button>}
+    </div>
+  </article>;
 }

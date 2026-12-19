@@ -1,0 +1,26 @@
+.page { padding: 36px 24px 32px; color: #222; }
+.page h1 { margin: 0; font-family: 'Noto Serif KR', serif; font-size: 28px; line-height: 1.5; }
+.eyebrow { margin: 0 0 8px; color: #00857e; font-size: 12px; }
+.muted { color: #6b6b6b; font-size: 12px; line-height: 1.7; }
+.row p { margin: 3px 0 0; }
+.section { margin-top: 28px; }
+.section h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 14px 0; border-bottom: 1px solid #ededed; font-size: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 28px 0; padding: 20px 0; border-top: 1px solid #ededed; border-bottom: 1px solid #ededed; text-align: center; }
+.stats div + div { border-left: 1px solid #ededed; }
+.stats strong { display: block; font-family: 'Noto Serif KR',serif; font-size: 26px; font-weight: 600; }
+.stats span { display: block; margin-top: 8px; font-size: 10px; color: #6b6b6b; }
+.tableWrap { overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tableWrap th, .tableWrap td { padding: 14px 4px; border-bottom: 1px solid #ededed; text-align: right; font-weight: 400; white-space: nowrap; }
+.tableWrap th:first-child { text-align: left; }
+.tableWrap thead th { color: #6b6b6b; font-size: 11px; }
+.tableWrap button { min-height: 36px; padding: 4px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.tableWrap button[aria-pressed=true] { color: #00857e; font-weight: 600; }
+.cellChoices { display: flex; flex-wrap: wrap; gap: 8px; }
+.cellChoices button { min-height: 36px; padding: 6px 12px; border: 1px solid #ededed; border-radius: 20px; background: #fff; cursor: pointer; font-size: 12px; }
+.cellChoices button[aria-pressed=true] { border-color: #00857e; color: #00857e; }
+.note { margin-top: 28px; color: #6b6b6b; font-size: 11px; line-height: 1.8; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.previewNotice { margin: 0 0 20px; padding: 9px 12px; border-left: 2px solid #00857e; background: #f0f8f7; color: #55726b; font-size: 11px; }
