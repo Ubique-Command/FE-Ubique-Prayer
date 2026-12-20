@@ -8,6 +8,9 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
+  // A local development account must win over an older Kakao session token.
+  // Keep the existing social-session path unchanged outside development mode.
+  if (process.env.NODE_ENV === 'development' && getAccessToken()) return config;
   if (typeof window !== "undefined") {
     const accessToken = window.sessionStorage.getItem("ubique_access_token");
     if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
@@ -16,7 +19,11 @@ apiClient.interceptors.request.use((config) => {
 });
 apiClient.interceptors.request.use(config => {
   const token = getAccessToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+    // Local prayer tests use Bearer auth only; do not send social-login cookies.
+    if (process.env.NODE_ENV === 'development') config.withCredentials = false;
+  }
   return config;
 });
 apiClient.interceptors.response.use(response => response, error => {
