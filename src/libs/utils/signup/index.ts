@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const signupFormSchema = z.object({
-  unitId: z.number().int().positive("소속 셀을 선택해주세요."),
-  teams: z.array(z.string()),
+  cellId: z.number().int().positive("소속 셀을 선택해주세요."),
+  teamIds: z.array(z.number().int().positive()),
   name: z.string().trim().min(1, "이름을 입력해주세요."),
   phone: z
     .string()

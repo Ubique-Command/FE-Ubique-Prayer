@@ -8,14 +8,8 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  if (typeof window !== "undefined") {
-    const accessToken = window.sessionStorage.getItem("ubique_access_token");
-    if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
-  }
-  return config;
-});
-apiClient.interceptors.request.use(config => {
-  const token = getAccessToken();
+  const token = getAccessToken()
+    ?? (typeof window !== 'undefined' ? window.sessionStorage.getItem('ubique_access_token') : null);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });

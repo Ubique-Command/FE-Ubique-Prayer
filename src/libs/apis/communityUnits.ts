@@ -27,6 +27,14 @@ export async function getActiveCells(): Promise<CommunityUnitOption[]> {
   return response.data;
 }
 
+export async function getActiveMinistries(): Promise<CommunityUnitOption[]> {
+  const response = await apiClient.get<CommunityUnitOption[]>(
+    "/api/community-units/ministries",
+  );
+
+  return response.data;
+}
+
 /** Creates exactly one active cell and returns the created cell. */
 export async function createActiveCell(
   payload: CreateActiveCellPayload,

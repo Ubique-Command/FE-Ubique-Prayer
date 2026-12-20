@@ -13,7 +13,7 @@ import {
   SignupTeamSelector,
 } from "@/components/features/signup";
 import { completeSignup, getSignupProfile } from "@/libs/apis";
-import { useActiveCells } from "@/libs/queries/communityUnits";
+import { useActiveCells, useActiveMinistries } from "@/libs/queries/communityUnits";
 import { formatPhoneNumber, signupFormSchema, type SignupFormValues } from "@/libs/utils/signup";
 import styles from "@/components/features/signup/Signup.module.css";
 
@@ -27,6 +27,7 @@ export function SignupScreen() {
   const profileRequestRef = useRef<ReturnType<typeof getSignupProfile> | null>(null);
   // 소속 셀 목록 조회
   const { data: cells = [], isLoading: isCellsLoading, isError: isCellsError } = useActiveCells();
+  const { data: teams = [], isLoading: isTeamsLoading, isError: isTeamsError } = useActiveMinistries();
   const {
     control,
     getValues,
@@ -37,11 +38,11 @@ export function SignupScreen() {
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
     mode: "onChange",
-    defaultValues: { unitId: 0, teams: [], name: "", phone: "", birth: "" },
+    defaultValues: { cellId: 0, teamIds: [], name: "", phone: "", birth: "" },
   });
-  const selectedUnitId = useWatch({ control, name: "unitId" });
-  const selectedTeams = useWatch({ control, name: "teams" });
-  const canStart = isValid && cells.some((cell) => cell.unitId === selectedUnitId)
+  const selectedCellId = useWatch({ control, name: "cellId" });
+  const selectedTeamIds = useWatch({ control, name: "teamIds" });
+  const canStart = isValid && cells.some((cell) => cell.unitId === selectedCellId)
     && !isCellsLoading && !isCellsError && !isProfileLoading && !isSubmitting && hasKakaoEmail;
 
   useEffect(() => {
@@ -81,12 +82,12 @@ export function SignupScreen() {
     return () => { isMounted = false; };
   }, [setValue]);
 
-  function toggleTeam(team: string) {
-    const currentTeams = getValues("teams");
-    const nextTeams = currentTeams.includes(team)
-      ? currentTeams.filter((currentTeam) => currentTeam !== team)
-      : [...currentTeams, team];
-    setValue("teams", nextTeams, { shouldDirty: true, shouldValidate: true });
+  function toggleTeam(teamId: number) {
+    const currentTeamIds = getValues("teamIds");
+    const nextTeamIds = currentTeamIds.includes(teamId)
+      ? currentTeamIds.filter((currentTeamId) => currentTeamId !== teamId)
+      : [...currentTeamIds, teamId];
+    setValue("teamIds", nextTeamIds, { shouldDirty: true, shouldValidate: true });
   }
 
   async function onSubmit(values: SignupFormValues) {
@@ -101,10 +102,10 @@ export function SignupScreen() {
       const tokens = await completeSignup({
         signupTicket,
         name: values.name.trim(),
-        phone: values.phone.replace(/\D/g, ""),
+        phoneNumber: values.phone.replace(/\D/g, ""),
         birth: values.birth || null,
-        unitId: values.unitId,
-        teamNames: values.teams,
+        cellId: values.cellId,
+        teamIds: values.teamIds,
       });
       window.sessionStorage.setItem("ubique_access_token", tokens.accessToken);
       router.replace("/prayer-posts");
@@ -139,13 +140,13 @@ export function SignupScreen() {
             cells={cells}
             isLoading={isCellsLoading}
             isError={isCellsError}
-            selectedUnitId={selectedUnitId}
-            onSelect={(unitId) => {
-              setValue("unitId", unitId, { shouldDirty: true, shouldValidate: true });
+            selectedUnitId={selectedCellId}
+            onSelect={(cellId) => {
+              setValue("cellId", cellId, { shouldDirty: true, shouldValidate: true });
               setNotice("");
             }}
           />
-          <SignupTeamSelector selectedTeams={selectedTeams} onToggle={toggleTeam} />
+          <SignupTeamSelector teams={teams} selectedTeamIds={selectedTeamIds} isLoading={isTeamsLoading} isError={isTeamsError} onToggle={toggleTeam} />
           <SignupMemberFields register={register} errors={errors} onChange={() => setNotice("")} />
           {isProfileLoading && <Text role="status" className={styles.notice}>카카오 정보를 불러오는 중입니다.</Text>}
           {notice && <Text role="status" className={styles.notice}>{notice}</Text>}
