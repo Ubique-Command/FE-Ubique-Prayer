@@ -26,7 +26,7 @@ export function EntryScreen() {
               Remove this shortcut after the test account invitation is accepted.
               The existing Kakao flow stays intact; production never renders this link. */}
           {process.env.NODE_ENV === "development" && (
-            <Link href="/prayer-posts" className={styles.note}>
+            <Link href="/prayer-posts?dev=1" className={styles.note}>
               개발 계정으로 시작하기 (로그인 생략)
             </Link>
           )}

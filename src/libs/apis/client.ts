@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getAccessToken, notifyAuthenticationExpired } from '@/libs/auth/session';
+import { getAccessToken, getTokenSource, notifyAuthenticationExpired } from '@/libs/auth/session';
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -7,23 +7,12 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
-apiClient.interceptors.request.use((config) => {
-  // A local development account must win over an older Kakao session token.
-  // Keep the existing social-session path unchanged outside development mode.
-  if (process.env.NODE_ENV === 'development' && getAccessToken()) return config;
-  if (typeof window !== "undefined") {
-    const accessToken = window.sessionStorage.getItem("ubique_access_token");
-    if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
-  }
-  return config;
-});
 apiClient.interceptors.request.use(config => {
-  const token = getAccessToken();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-    // Local prayer tests use Bearer auth only; do not send social-login cookies.
-    if (process.env.NODE_ENV === 'development') config.withCredentials = false;
-  }
+  // Auth endpoints use their existing signup ticket / refresh cookie contract.
+  if (config.url?.startsWith('/api/auth/')) return config;
+  const token = getAccessToken() ?? (typeof window !== 'undefined' ? window.sessionStorage.getItem('ubique_access_token') : null);
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (process.env.NODE_ENV === 'development' && getAccessToken() && getTokenSource() === 'development') config.withCredentials = false;
   return config;
 });
 apiClient.interceptors.response.use(response => response, error => {
