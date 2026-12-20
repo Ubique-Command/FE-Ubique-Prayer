@@ -105,7 +105,7 @@ export function SignupScreen() {
         teamNames: values.teams,
       });
       window.sessionStorage.setItem("ubique_access_token", tokens.accessToken);
-      router.replace("/home");
+      router.replace("/prayer-posts");
     } catch (error: unknown) {
       if (isAxiosError(error) && error.response?.status === 403) {
         setNotice("교회 명단에서 정보를 확인하지 못했습니다. 관리자에게 문의해주세요.");

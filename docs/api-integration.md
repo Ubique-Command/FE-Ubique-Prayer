@@ -83,3 +83,11 @@ DEV_AUTH_TOKEN_FILE=../BE-Ubique-Prayer/.local/tokens.json
 개발 모드에서는 상단 **권한 UI 미리보기 (예시 데이터)**를 켜면 FE 개발 계정의 역할로 하단바를 구성한다. 백엔드에 viewer/역할·셀 API가 아직 없어도 내 셀·셀 현황·나 화면을 합성 예시 데이터로 볼 수 있다. 예시 화면에서는 셀 통계/구성원 API를 호출하지 않는다. 실제 기도 작성·조회 API의 권한은 그대로 적용한다. 체크를 끄면 서버의 viewer.navigationRole과 실제 셀 API를 사용한다. 운영에서는 이 우회가 제공되지 않는다.
 
 BE 개발이 완료되면 `TODO(REMOVE_AFTER_BE_ROLE_API)`를 검색해 Provider의 토글·상태, PrayerPostsPage의 역할 대체, PrayerWorkspacePanel의 fixture 분기와 `src/libs/development/prayer-role-preview.ts`를 제거한다.
+
+## 현재 auth 원복 이후 prayer 연결 (2026-12-20)
+
+카카오 redirect의 `#accessToken`을 sessionStorage와 메모리로 받아 서버 options로 사용자를 확인한 뒤 URL에서 토큰을 제거한다. 실제 로그인 토큰이 있으면 개발 계정으로 덮어쓰지 않는다. 개발 진입 링크의 `?dev=1`만 실제 세션 대신 개발 계정을 명시적으로 선택한다. 운영 prayer 화면도 서버 확인된 실제 세션으로 렌더링한다. 회원가입 성공 후 FE 이동 경로는 `/prayer-posts`다.
+
+실제 세션의 401은 기존 `/api/auth/refresh` 쿠키 계약으로 갱신하고 조회 캐시를 다시 요청한다. auth 요청에는 개발/만료 Bearer를 붙이지 않는다. 갱신 실패 시 로그인 화면을 안내한다. 개발 세션은 기존 로컬 자동 갱신을 유지한다. 로컬의 FE·BE 호스트명은 localhost 또는 127.0.0.1 중 하나로 통일하고 HTTP에서는 기존 auth의 COOKIE_SECURE=false 설정을 사용해야 한다.
+
+BE auth·JWT·SecurityConfig는 수정하지 않았다. 공용 CORS에서 지정된 FE origin의 credential 요청과 auth·조직 조회 경로를 허용했다. auth의 UnitMembership.ended_at nullable=false와 실제 DB nullable 매핑 불일치는 해당 담당자 수정이 필요하며 여기서는 변경하지 않았다.

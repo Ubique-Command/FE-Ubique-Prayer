@@ -1,6 +1,8 @@
 let accessToken: string | null = null;
 
-export function setAccessToken(token: string | null) { accessToken = token; }
+let tokenSource: 'social' | 'development' = 'social';
+export function setAccessToken(token: string | null, source: 'social' | 'development' = 'social') { accessToken = token; tokenSource = source; }
+export function getTokenSource() { return tokenSource; }
 export function getAccessToken() { return accessToken; }
 export function notifyAuthenticationExpired() {
   setAccessToken(null);
