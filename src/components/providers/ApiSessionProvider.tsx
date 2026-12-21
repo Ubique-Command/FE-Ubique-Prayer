@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePrayerFiltersStore } from '@/stores/prayer-posts';
 import { setAccessToken } from '@/libs/auth/session';
 import { apiClient } from '@/libs/apis/client';
+import { AdminLoginHotspot } from '@/components/features/admin-login/AdminLoginHotspot';
 import styles from './ApiSessionProvider.module.css';
 
 interface Session { userId: number; role: string; expiresAt: number; source: 'social' | 'development' }
@@ -125,6 +126,7 @@ export function ApiSessionProvider({ children }: { children: React.ReactNode }) 
   if (!prayerPage) return <>{children}</>;
   const local = development && session?.source === 'development';
   return <>
+    {pathname === '/prayer-posts' && <div className={styles.toolbarRow}><AdminLoginHotspot /></div>}
     {local && <div className={styles.toolbar}><label>로컬 개발 계정 (로그인 생략) <select aria-label="로컬 개발 계정" value={session.role} disabled={switching} onChange={event => void chooseRole(event.target.value)}>{roles.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className={styles.previewToggle}><input type="checkbox" checked={rolePreview} onChange={event => setRolePreview(event.target.checked)} />권한 UI 미리보기 (예시 데이터)</label></div>}
     {error ? <div className={styles.message} role="alert"><p>{error}</p>{local ? <button onClick={() => void chooseRole(session.role)}>다시 연결</button> : <Link href="/">로그인 화면으로</Link>}</div>
       : session ? <SessionContext.Provider value={{ ...session, rolePreview: Boolean(local && rolePreview) }}><div key={`${session.userId}-${local && rolePreview}`}>{children}</div></SessionContext.Provider>

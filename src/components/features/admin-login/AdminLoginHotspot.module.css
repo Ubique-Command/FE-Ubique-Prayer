@@ -1,0 +1,100 @@
+.hotspot {
+  width: 20px;
+  height: 30px;
+  flex: 0 0 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.hotspot:focus-visible {
+  outline: 2px solid var(--app-color-text);
+  border-radius: 4px;
+}
+
+.dialog {
+  position: relative;
+  padding: 42px 36px 36px;
+  color: var(--app-color-text);
+  font-family: var(--app-font-sans);
+}
+
+.closeButton {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--app-color-muted);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--app-color-fill);
+  color: var(--app-color-text);
+}
+
+.title {
+  margin: 0 0 28px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.label {
+  margin-bottom: 8px;
+  color: var(--app-color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input {
+  height: 48px;
+  border-color: var(--app-color-border-strong);
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.input:focus {
+  border-color: var(--app-color-accent);
+}
+
+.notice {
+  margin-top: -6px;
+  color: var(--app-color-muted);
+  font-size: 13px;
+}
+
+.loginButton {
+  height: 50px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--app-color-accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.loginButton:hover {
+  background: var(--app-color-brand-hover);
+}
+
+@media (max-width: 480px) {
+  .dialog {
+    padding: 42px 24px 28px;
+  }
+}

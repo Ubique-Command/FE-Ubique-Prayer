@@ -13,7 +13,7 @@ import {
   SignupTeamSelector,
 } from "@/components/features/signup";
 import { completeSignup, getSignupProfile } from "@/libs/apis";
-import { useActiveCells } from "@/libs/queries/communityUnits";
+import { useActiveCells, useActiveMinistries } from "@/libs/queries/communityUnits";
 import { formatPhoneNumber, signupFormSchema, type SignupFormValues } from "@/libs/utils/signup";
 import styles from "@/components/features/signup/Signup.module.css";
 
@@ -25,8 +25,9 @@ export function SignupScreen() {
   const [hasKakaoEmail, setHasKakaoEmail] = useState(false);
   const signupTicketRef = useRef<string | null>(null);
   const profileRequestRef = useRef<ReturnType<typeof getSignupProfile> | null>(null);
-  // GET /api/community-units/cells 조회는 useActiveCells 쿼리로 관리합니다.
+  // 소속 셀 목록 조회
   const { data: cells = [], isLoading: isCellsLoading, isError: isCellsError } = useActiveCells();
+  const { data: teams = [], isLoading: isTeamsLoading, isError: isTeamsError } = useActiveMinistries();
   const {
     control,
     getValues,
@@ -37,11 +38,11 @@ export function SignupScreen() {
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
     mode: "onChange",
-    defaultValues: { unitId: 0, teams: [], name: "", phone: "" },
+    defaultValues: { cellId: 0, teamIds: [], name: "", phone: "", birth: "" },
   });
-  const selectedUnitId = useWatch({ control, name: "unitId" });
-  const selectedTeams = useWatch({ control, name: "teams" });
-  const canStart = isValid && cells.some((cell) => cell.unitId === selectedUnitId)
+  const selectedCellId = useWatch({ control, name: "cellId" });
+  const selectedTeamIds = useWatch({ control, name: "teamIds" });
+  const canStart = isValid && cells.some((cell) => cell.unitId === selectedCellId)
     && !isCellsLoading && !isCellsError && !isProfileLoading && !isSubmitting && hasKakaoEmail;
 
   useEffect(() => {
@@ -64,15 +65,16 @@ export function SignupScreen() {
         if (!isMounted) return;
         if (profile.name) setValue("name", profile.name, { shouldValidate: true });
         if (profile.phoneNumber) setValue("phone", formatPhoneNumber(profile.phoneNumber), { shouldValidate: true });
+        if (profile.birth) setValue("birth", profile.birth, { shouldValidate: true });
         setHasKakaoEmail(profile.hasEmail);
         setNotice(!profile.hasEmail
           ? "카카오에서 이메일을 받지 못했습니다. 카카오 동의항목을 확인하고 다시 로그인해주세요."
           : profile.name || profile.phoneNumber
-            ? "카카오에서 제공된 정보를 불러왔습니다. 필요하면 수정해주세요."
-            : "카카오에서 이름과 휴대폰 정보를 받지 못했습니다. 직접 입력해주세요.");
+            ? "카카오에서 제공된 정보를 불러왔습니다."
+            : "카카오에서 이름과 휴대폰 정보를 불러오지 못했습니다. 직접 입력해주세요.");
       })
       .catch(() => {
-        if (isMounted) setNotice("가입 티켓이 만료되었거나 유효하지 않습니다. 카카오 로그인을 다시 진행해주세요.");
+        if (isMounted) setNotice("카카오 로그인이 만료되었거나 유효하지 않습니다. 카카오 로그인을 다시 진행해주세요.");
       })
       .finally(() => {
         if (isMounted) setIsProfileLoading(false);
@@ -80,12 +82,12 @@ export function SignupScreen() {
     return () => { isMounted = false; };
   }, [setValue]);
 
-  function toggleTeam(team: string) {
-    const currentTeams = getValues("teams");
-    const nextTeams = currentTeams.includes(team)
-      ? currentTeams.filter((currentTeam) => currentTeam !== team)
-      : [...currentTeams, team];
-    setValue("teams", nextTeams, { shouldDirty: true, shouldValidate: true });
+  function toggleTeam(teamId: number) {
+    const currentTeamIds = getValues("teamIds");
+    const nextTeamIds = currentTeamIds.includes(teamId)
+      ? currentTeamIds.filter((currentTeamId) => currentTeamId !== teamId)
+      : [...currentTeamIds, teamId];
+    setValue("teamIds", nextTeamIds, { shouldDirty: true, shouldValidate: true });
   }
 
   async function onSubmit(values: SignupFormValues) {
@@ -100,9 +102,10 @@ export function SignupScreen() {
       const tokens = await completeSignup({
         signupTicket,
         name: values.name.trim(),
-        phone: values.phone.replace(/\D/g, ""),
-        unitId: values.unitId,
-        teamNames: values.teams,
+        phoneNumber: values.phone.replace(/\D/g, ""),
+        birth: values.birth || null,
+        cellId: values.cellId,
+        teamIds: values.teamIds,
       });
       window.sessionStorage.setItem("ubique_access_token", tokens.accessToken);
       router.replace("/prayer-posts");
@@ -137,13 +140,13 @@ export function SignupScreen() {
             cells={cells}
             isLoading={isCellsLoading}
             isError={isCellsError}
-            selectedUnitId={selectedUnitId}
-            onSelect={(unitId) => {
-              setValue("unitId", unitId, { shouldDirty: true, shouldValidate: true });
+            selectedUnitId={selectedCellId}
+            onSelect={(cellId) => {
+              setValue("cellId", cellId, { shouldDirty: true, shouldValidate: true });
               setNotice("");
             }}
           />
-          <SignupTeamSelector selectedTeams={selectedTeams} onToggle={toggleTeam} />
+          <SignupTeamSelector teams={teams} selectedTeamIds={selectedTeamIds} isLoading={isTeamsLoading} isError={isTeamsError} onToggle={toggleTeam} />
           <SignupMemberFields register={register} errors={errors} onChange={() => setNotice("")} />
           {isProfileLoading && <Text role="status" className={styles.notice}>카카오 정보를 불러오는 중입니다.</Text>}
           {notice && <Text role="status" className={styles.notice}>{notice}</Text>}
