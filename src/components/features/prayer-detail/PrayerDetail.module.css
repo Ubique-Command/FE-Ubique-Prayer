@@ -39,3 +39,60 @@
 .heart { padding: 16px; margin-top: 12px; border: 1px solid var(--prayer-border); border-radius: 14px; background: white; }
 .heart p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .heart small { color: var(--prayer-muted); }
+
+/* v4: a short article, with quiet metadata and a fixed text action bar. */
+.header { min-height: 56px; padding: 0 24px; background: #fff; justify-content: flex-start; }
+.header button { position: static; display: grid; place-items: center; width: 40px; height: 44px; margin-left: -12px; }
+.tags { display: block; color: #00857e; font-size: 12px; font-weight: 700; }
+.postTitle { margin: 10px 0 12px; font-family: 'Noto Serif KR', serif; font-size: 24px; font-weight: 600; line-height: 1.45; }
+.author { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; color: #6b6b6b; font-size: 12px; line-height: 1.6; }
+.author svg { width: 13px; height: 13px; }
+.body { margin: 28px 0 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: 15px; line-height: 1.8; }
+.timeline { margin-top: 28px; }
+.timeline h3 { font-size: 13px; color: #6b6b6b; font-weight: 400; }
+.timeline > div { padding: 0 0 0 14px; margin-top: 18px; border-left: 2px solid #ededed; border-radius: 0; background: none; }
+.timeline strong { color: #6b6b6b; font-size: 12px; }
+.timeline p { font-size: 15px; line-height: 1.8; }
+.statline { margin: 34px 0 24px; color: #6b6b6b; font-size: 12px; }
+.actions { position: fixed; inset: auto 0 0; width: min(780px, 100%); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px calc(18px + env(safe-area-inset-bottom)); box-sizing: border-box; border-top: 1px solid #ededed; background: #fff; z-index: 3; }
+.pray { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 10px 0; border: 0; background: none; color: #222; font-size: 13px; font-weight: 500; }
+.pray svg { width: 16px; height: 16px; }
+.pray:disabled { cursor: default; }
+.pray.done { color: #00857e; font-weight: 700; }
+.count { margin: 0; color: #6b6b6b; font-size: 12px; font-weight: 400; }
+.sheet { --prayer-bg: #fafaf8; --prayer-ink: #222; --prayer-muted: #6b6b6b; --prayer-primary: #00857e; --prayer-border: #d6d6d6; box-sizing: border-box; padding: 22px 24px calc(34px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; font-family: 'Noto Sans KR', sans-serif; }
+.sheet::backdrop { background: rgb(0 0 0 / 28%); }
+.sheetHeader { margin-bottom: 18px; align-items: baseline; gap: 8px; }
+.sheetHeader h2 { font-family: 'Noto Serif KR', serif; font-size: 17px; line-height: 1.4; }
+.sheetHeader span { font-size: 12px; color: #6b6b6b; }
+.sheet textarea { min-height: 120px; box-sizing: border-box; padding: 14px; border-radius: 12px; font-size: 15px; line-height: 1.8; }
+.messageLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sender { margin: 6px 0 18px; color: #6b6b6b; font-size: 12px; font-weight: 400; }
+.sender strong { color: #222; }
+.sheet .primary { min-height: 48px; padding: 6px 16px; border: 1px solid #00857e; border-radius: 999px; color: #00857e; background: #fff; font-size: 15px; }
+.sheet .primary:disabled { border-color: #d6d6d6; color: #6b6b6b; background: #fff; }
+
+.header { justify-content: space-between; }
+.tags { margin-top: 8px; }
+.postTitle { margin: 8px 0 10px; line-height: 1.4; }
+.body { margin-top: 22px; }
+.timeline { margin-top: 34px; }
+.timeline h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #222; }
+.timeline > div { padding: 14px 0; margin: 0; border: 0; border-bottom: 1px solid #ededed; }
+.timeline > div:last-child { border-bottom: 0; }
+.timeline p { margin: 4px 0 0; font-size: 14px; line-height: 1.7; }
+.timeline .emptyUpdates { margin-top: 8px; color: #6b6b6b; font-size: 12px; }
+.heart { margin: 10px 0; padding: 12px 0 12px 14px; border: 0; border-left: 2px solid #d6d6d6; border-radius: 0; background: none; }
+.heart p { margin: 0 0 4px; font-size: 14px; line-height: 1.7; }
+.heart small { font-size: 12px; }
+.recordButton { min-height: 36px; padding: 6px 16px; border: 1px solid #00857e; border-radius: 999px; background: #fff; color: #00857e; font-size: 14px; font-weight: 700; }
+.recordButton:disabled { color: #6b6b6b; border-color: #d6d6d6; }
+.menuRow { display: block; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid #ededed; background: none; color: #222; text-align: left; font-size: 15px; }
+.recordEditor { inset: 0; height: 100dvh; max-height: 100dvh; margin: 0 auto; border-radius: 0; background: #fff; }
+.recordHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.recordHeader > button:first-child { width: 40px; height: 40px; border: 0; background: none; color: #222; font-size: 28px; }
+.recordSegments { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f2f2f0; }
+.recordSegments button { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: none; color: #6b6b6b; }
+.recordSegments button[aria-pressed=true] { background: #fff; color: #222; font-weight: 700; box-shadow: 0 1px 3px #0000001f; }
+.recordLabel { display: block; margin: 24px 0 12px; font-size: 13px; font-weight: 700; }
+.recordEditor textarea { min-height: 260px; padding: 0; border: 0; border-radius: 0; resize: vertical; }

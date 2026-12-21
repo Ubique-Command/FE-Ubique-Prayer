@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Stack, Text, Title } from "@mantine/core";
 import { KakaoLoginButton } from "@/components/features/auth";
 import styles from "./EntryScreen.module.css";
@@ -21,6 +22,14 @@ export function EntryScreen() {
         </Stack>
         <Stack gap={0} className={styles.actions}>
           <KakaoLoginButton />
+          {/* TODO(Kakao test access): local-only entry for signed development accounts.
+              Remove this shortcut after the test account invitation is accepted.
+              The existing Kakao flow stays intact; production never renders this link. */}
+          {process.env.NODE_ENV === "development" && (
+            <Link href="/prayer-posts?dev=1" className={styles.note}>
+              개발 계정으로 시작하기 (로그인 생략)
+            </Link>
+          )}
         </Stack>
       </section>
     </main>

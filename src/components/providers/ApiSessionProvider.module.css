@@ -4,3 +4,6 @@
 .toolbar select { border: 1px solid #d1cbdc; border-radius: 6px; padding: 5px; background: white; font: inherit; }
 .message { padding: 48px 20px; text-align: center; }
 .message button { padding: 10px 18px; border: 0; border-radius: 10px; background: #51488a; color: white; cursor: pointer; }
+
+.previewToggle { margin-top: 8px; color: #6b6b6b; font-size: 11px; }
+.previewToggle input { accent-color: #00857e; }

@@ -8,12 +8,13 @@ interface Props {
   title: string;
   description: string;
   confirmLabel: string;
+  confirmColor?: string;
   cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmationDialog({ opened, title, description, confirmLabel, cancelLabel, onConfirm, onCancel }: Props) {
+export function ConfirmationDialog({ opened, title, description, confirmLabel, confirmColor, cancelLabel, onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -27,7 +28,7 @@ export function ConfirmationDialog({ opened, title, description, confirmLabel, c
       <p id="confirmation-description">{description}</p>
       <div className={styles.actions}>
         <button type="button" onClick={onCancel} autoFocus>{cancelLabel}</button>
-        <button type="button" onClick={onConfirm}>{confirmLabel}</button>
+        <button type="button" style={confirmColor ? { backgroundColor: confirmColor } : undefined} onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </dialog>
   );

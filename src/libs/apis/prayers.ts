@@ -1,8 +1,14 @@
 import { apiClient } from './client';
 import type { ApiResponse } from '@/types/api';
-import type { AnswerNews, ApiPage, ApiPost, PrayerDetail, PrayerHeart, PrayerListParams, PrayerOptions, PrayerReaction, PrayerWrite } from '@/types/prayerApi';
+import type { AnswerNews, ApiPage, ApiPost, PrayerDetail, PrayerHeart, PrayerListParams, PrayerOptions, PrayerReaction, PrayerWrite, PrayerCellSummary, PrayerCellMember } from '@/types/prayerApi';
 
 export const prayerApi = {
+  async cells(signal?: AbortSignal) {
+    return (await apiClient.get<ApiResponse<PrayerCellSummary[]>>('/api/prayers/cells', { signal })).data.data;
+  },
+  async cellMembers(id: number, signal?: AbortSignal) {
+    return (await apiClient.get<ApiResponse<PrayerCellMember[]>>(`/api/prayers/cells/${id}/members`, { signal })).data.data;
+  },
   async options(signal?: AbortSignal) {
     return (await apiClient.get<ApiResponse<PrayerOptions>>('/api/prayers/options', { signal })).data.data;
   },
