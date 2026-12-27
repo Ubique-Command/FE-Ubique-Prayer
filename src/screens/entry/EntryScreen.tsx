@@ -9,7 +9,7 @@ export function EntryScreen() {
     <main className={styles.page}>
       <section className={styles.frame} aria-labelledby="entry-title">
         <Stack gap={0} className={styles.brand}>
-          <Image className={styles.logo} src="/prayer-brand.svg" alt="PRAYER" width={54} height={50} priority />
+          <Image className={styles.logo} src="/PRAYFUL_compact_symbol.svg" alt="PRAYER" width={54} height={50} priority />
           <Title id="entry-title" order={1} className={styles.title}>
             <span className={styles.quoteLine}>너희 가운데 두 사람이</span>
             <span className={styles.quoteLine}>합심하여 무슨 일이든지 구하면,</span>
