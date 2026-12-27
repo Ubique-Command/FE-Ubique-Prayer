@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Icon } from '@/components/commons/Icon';
 import { receivedHeartSchema } from '@/libs/utils/prayer-detail';
 import { useMutation } from '@tanstack/react-query';
 import { prayerApi, getApiErrorMessage } from '@/libs/apis';
@@ -34,7 +35,10 @@ export function ReceivedHeartSheet({ opened, postId, onClose, onSent }: Props) {
       <div className={styles.counter}>{message.length}/300</div>
       <p className={styles.sender}>보내는 사람 · <strong>{options.data?.viewer.name ?? '로그인한 사용자'}</strong></p>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <button type="submit" className={styles.primary} disabled={!isValid || isSubmitting || mutation.isPending}>{mutation.isPending ? '보내는 중…' : '보내기'}</button>
+      <button type="submit" className={styles.primary} disabled={!isValid || isSubmitting || mutation.isPending}>
+        <Icon name="send" />
+        {mutation.isPending ? '보내는 중…' : '보내기'}
+      </button>
 
     </form>
   </dialog>;

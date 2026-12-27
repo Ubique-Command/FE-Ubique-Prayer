@@ -36,6 +36,10 @@
   --app-color-kakao: #fee500;
   --app-color-kakao-hover: #f4dc00;
   --app-color-kakao-text: #191600;
+  --app-color-icon: #232724;
+  --app-color-icon-muted: #707873;
+  --app-color-icon-brand: #50382f;
+  --app-color-icon-mint: #56938c;
   --app-shadow-card: 0 6px 18px rgb(0 0 0 / 10%);
   --app-font-sans: "Noto Sans KR", system-ui, -apple-system, sans-serif;
   --app-font-serif: "Noto Serif KR", Georgia, serif;

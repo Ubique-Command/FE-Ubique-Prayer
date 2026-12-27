@@ -8,10 +8,10 @@ export const prayerTerms = [
   { value: 'long', label: '장기', description: '1년 이상', days: 365 },
 ] as const;
 export const prayerVisibilities = [
-  { value: 'private', icon: '🔒', label: '나만 보기', description: '나만 볼 수 있어요' },
-  { value: 'leaders', icon: '🧑‍🤝‍🧑', label: '셀리더, 팀리더만', description: '선택한 그룹의 리더·부리더 + 사역자' },
-  { value: 'cell', icon: '👥', label: '셀', description: '선택한 그룹의 구성원 + 사역자' },
-  { value: 'intercession', icon: '🙏', label: '중보기도팀', description: '중보기도팀 + 사역자' },
+  { value: 'private', icon: 'lock', label: '나만 보기', description: '나만 볼 수 있어요' },
+  { value: 'leaders', icon: 'user', label: '셀리더, 팀리더만', description: '선택한 그룹의 리더·부리더 + 사역자' },
+  { value: 'cell', icon: 'users', label: '셀', description: '선택한 그룹의 구성원 + 사역자' },
+  { value: 'intercession', icon: 'pray', label: '중보기도팀', description: '중보기도팀 + 사역자' },
 ] as const;
 
 export const prayerCreateSchema = z.object({
