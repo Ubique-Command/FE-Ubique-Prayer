@@ -87,6 +87,14 @@
     border-radius: 6px; 
     background: var(--app-color-white); 
 }
+.row input { 
+    position: absolute; 
+    width: 22px; 
+    height: 22px; 
+    margin: 0; 
+    opacity: 0; 
+    cursor: pointer; 
+}
 .row input:checked + .checkmark { 
     border: 0;
     border-color: var(--app-color-text); 
@@ -100,15 +108,11 @@
     content: ""; 
     transform: rotate(45deg) translate(-1px, -1px); 
 }
-
-.row input { 
-    position: absolute; 
-    width: 22px; 
-    height: 22px; 
-    margin: 0; 
-    opacity: 0; 
-    cursor: pointer; 
+.row input:focus-visible + .checkmark { 
+    outline: 2px solid var(--app-color-text); 
+    outline-offset: 3px; 
 }
+
 .itemControl { 
     position: relative; 
     flex: 1; 
@@ -119,7 +123,6 @@
     cursor: pointer; 
 }
 
-.row input:focus-visible + .checkmark { outline: 2px solid var(--app-color-text); outline-offset: 3px; }
 .allLabel { font-size: 14px; font-weight: 700; }
 .itemLabel { flex: 1; font-size: 14px; }
 

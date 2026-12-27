@@ -6,7 +6,10 @@ import { Button, Modal, Text, Title } from "@mantine/core";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { consentFormSchema, type ConsentFormValues } from "@/libs/utils/consent";
+import {
+  consentFormSchema,
+  type ConsentFormValues,
+} from "@/libs/utils/consent";
 import { Icon } from "@/components/commons/Icon";
 import styles from "./ConsentScreen.module.css";
 
@@ -73,7 +76,13 @@ export function ConsentScreen() {
     <main className={styles.page}>
       <section className={styles.frame} aria-labelledby="consent-title">
         <header className={styles.nav}>
-          <Link className={styles.backButton} href="/" aria-label="로그인 화면으로 돌아가기"><Icon name="back" /></Link>
+          <Link
+            className={styles.backButton}
+            href="/"
+            aria-label="로그인 화면으로 돌아가기"
+          >
+            <Icon name="back" />
+          </Link>
         </header>
         <form
           className={styles.content}
@@ -97,15 +106,23 @@ export function ConsentScreen() {
             aria-label="필수 약관 동의"
           >
             <label className={`${styles.row} ${styles.allRow}`}>
-              <input type="checkbox" checked={hasAllConsents} onChange={toggleAll} />
-              <span className={styles.checkmark}><Icon name="check" size={14} strokeWidth={2.7} /></span>
+              <input
+                type="checkbox"
+                checked={hasAllConsents}
+                onChange={toggleAll}
+              />
+              <span className={styles.checkmark}>
+                {/* <Icon name="check" size={14} strokeWidth={2.7} /> */}
+              </span>
               <span className={styles.allLabel}>모두 동의해요</span>
             </label>
             {consentItems.map(({ name, label }) => (
               <div key={name} className={styles.row}>
                 <label className={styles.itemControl}>
                   <input type="checkbox" {...register(name)} />
-                  <span className={styles.checkmark}><Icon name="check" size={14} strokeWidth={2.7} /></span>
+                  <span className={styles.checkmark}>
+                    {/* <Icon name="check" size={14} strokeWidth={2.7} /> */}
+                  </span>
                   <span className={styles.itemLabel}>{label}</span>
                 </label>
                 <button
