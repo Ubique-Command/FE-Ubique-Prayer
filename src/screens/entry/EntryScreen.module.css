@@ -5,7 +5,6 @@
   background: #f0f1ef;
   color: var(--app-color-text);
 }
-
 .frame {
   width: min(100%, 393px);
   min-height: 100dvh;
