@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#ffffff",
     theme_color: "#3b7556",
     icons: [192, 512].map((size) => ({
-      src: `/PRAYFUL_compact_symbol.svg`,
+      src: `/PRAYFUL_compact_symbol-${size}.png`,
       sizes: `${size}x${size}`,
       type: "image/png",
       purpose: "any",
