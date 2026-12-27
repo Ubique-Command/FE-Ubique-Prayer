@@ -54,6 +54,21 @@ src/
 
 예를 들어 홈에서 알림을 열 때, 공통 `BottomSheet`는 `opened`, `onClose`, `children`을 받아 패널을 표시한다. `NotificationModal`은 그 패널에 알림 목록과 읽음 동작을 연결한다. 홈 화면은 `@/components/features/notifications`에서 모달을 가져와 알림 버튼과 함께 배치한다.
 
+### 공통 아이콘
+
+- 화면의 SVG 아이콘은 `@/components/commons/Icon`에서 `Icon`을 가져와 사용한다. `IconName` 타입은 등록된 이름에서 추론한다.
+- 기본 크기와 선 굵기는 원본 SVG 기준이다. 같은 도형을 다른 크기로 쓸 때는 `size`와 `strokeWidth`로 조정한다. 색상은 `currentColor`를 사용하므로 부모나 `className`의 CSS `color`로 지정한다.
+- 아이콘은 장식용으로 처리한다. 아이콘만 있는 버튼이나 링크에는 동작을 설명하는 `aria-label`을 붙인다.
+
+```tsx
+import { Icon } from "@/components/commons/Icon";
+
+<button type="button" aria-pressed={prayedToday} onClick={onPray}>
+  <Icon name={prayedToday ? "pray-done" : "pray"} />
+  {prayedToday ? "기도했어요" : "함께 기도"}
+</button>
+```
+
 ## 3. 상태 관리
 
 | 상태의 성격 | 담당 | 적용 대상 |

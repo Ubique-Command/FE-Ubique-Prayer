@@ -1,56 +1,98 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PrayerIcon } from './PrayerIcon';
+import Image from 'next/image';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Icon } from '@/components/commons/Icon';
+import type { PrayerFeedFilter } from '@/libs/utils/prayer-navigation';
 import styles from './PrayerPosts.module.css';
-import type { PrayerFeedTab } from '@/libs/utils/prayer-navigation';
+
 interface Props {
-  groups: { id: string; name: string }[]; categories: readonly string[]; terms: { value: string; label: string }[];
-  resultCount?: number; group: string; selectedCategories: string[]; term: string | null; mine?: boolean; children?: ReactNode;
-  tabs: { id: PrayerFeedTab; label: string }[]; activeTab: PrayerFeedTab; onTabChange: (tab: PrayerFeedTab) => void;
+  groupFilter: PrayerFeedFilter; categories: readonly string[]; terms: { value: string; label: string }[];
+  resultCount?: number; selectedCategories: string[]; term: string | null; mine?: boolean; children?: ReactNode;
+  onlyPrayed: boolean; onOnlyPrayedChange: (onlyPrayed: boolean) => void;
   statusCounts?: Partial<Record<'OPEN' | 'ANSWERED' | 'ALL', number>>;
   myStatus: 'OPEN' | 'ANSWERED' | 'ALL'; onMyStatusChange: (status: 'OPEN' | 'ANSWERED' | 'ALL') => void;
   onGroupChange: (group: string) => void; onReset: () => void;
   onCategoryToggle: (category: string) => void; onTermToggle: (term: string) => void;
 }
-export function PrayerPostsFilters({ resultCount, groups, categories, terms, group, selectedCategories, term, mine, children, tabs, activeTab, onTabChange, myStatus, statusCounts, onMyStatusChange, onGroupChange, onCategoryToggle, onTermToggle, onReset }: Props) {
-  const [sheet, setSheet] = useState<'group' | 'filter' | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+
+function PrayerGroupChips({ groupFilter, onlyPrayed, onGroupChange }: Pick<Props, 'groupFilter' | 'onlyPrayed' | 'onGroupChange'>) {
+  const { chips, active, params } = groupFilter;
+  const selectedRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (sheet && !dialog?.open) dialog?.showModal();
-    else if (!sheet && dialog?.open) dialog.close();
-  }, [sheet]);
+    const chip = selectedRef.current;
+    const row = chip?.parentElement;
+    if (!chip || !row) return;
+    if (chip.offsetLeft < row.scrollLeft || chip.offsetLeft + chip.offsetWidth > row.scrollLeft + row.clientWidth) {
+      chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [active.id, onlyPrayed]);
+
+  const unitLabel = active.id === 'cells' ? '셀' : '사역팀';
+  return <>
+    <div className={styles.groupChips} role="group" aria-label="기도제목 그룹 필터">
+      {chips.map(chip => {
+        const selected = !onlyPrayed && chip.id === active.id;
+        return <button key={chip.id} type="button" ref={selected ? selectedRef : null}
+          className={styles.groupChip} aria-pressed={selected} onClick={() => onGroupChange(chip.id)}>
+          {chip.name}
+        </button>;
+      })}
+    </div>
+    {!onlyPrayed && active.options && <div className={styles.unitPicker}>
+      <Icon name="users" size={18} />
+      <select aria-label={`${unitLabel} 선택`} value={params.unitId ?? active.id}
+        onChange={event => onGroupChange(event.target.value)}>
+        <option value={active.id}>모든 {unitLabel}</option>
+        {active.options.map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
+      </select>
+      <Icon name="right" size={16} className={styles.dropdownChevron} />
+    </div>}
+  </>;
+}
+
+export function PrayerPostsFilters({ resultCount, groupFilter, categories, terms, selectedCategories, term, mine, children, onlyPrayed, onOnlyPrayedChange, myStatus, statusCounts, onMyStatusChange, onGroupChange, onCategoryToggle, onTermToggle, onReset }: Props) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const count = selectedCategories.length + Number(Boolean(term));
   return <>
-    <div className={styles.toolbar}>
-      {!mine && <button className={styles.groupSelect} onClick={() => setSheet('group')} aria-label="그룹 바꾸기">{groups.find(item => item.id === group)?.name ?? '소속 그룹 없음'}<PrayerIcon name="down" /></button>}
-      <button className={styles.iconButton} onClick={() => setSheet('filter')} aria-label={`필터${count ? ` ${count}개 적용 중` : ''}`}><PrayerIcon name="filter" />{count > 0 && <span className={styles.filterDot} />}</button>
+    <div className={mine ? styles.toolbar : styles.homeToolbar}>
+      {!mine && (
+        <Image
+          className={styles.homeLogo}
+          src="/PRAYFUL_compact_horizontal.svg"
+          alt="PRAYFUL"
+          width={132}
+          height={37}
+          loading="eager"
+          unoptimized
+        />
+      )}
+      <button className={styles.iconButton} onClick={() => dialogRef.current?.showModal()} aria-label={`필터${count ? ` ${count}개 적용 중` : ''}`}><Icon name="filter" />{count > 0 && <span className={styles.filterDot} />}</button>
     </div>
+    {!mine && <PrayerGroupChips groupFilter={groupFilter} onlyPrayed={onlyPrayed} onGroupChange={onGroupChange} />}
     {children}
     {mine ? <div className={styles.mineSegments} aria-label="내 기도 상태">
       {([{ id: 'OPEN', label: '기도 중' }, { id: 'ANSWERED', label: '응답' }, { id: 'ALL', label: '전체' }] as const).map(item =>
         <button key={item.id} aria-pressed={myStatus === item.id} onClick={() => onMyStatusChange(item.id)}>{item.label} <span className={styles.statusCount}>{statusCounts?.[item.id] ?? '…'}</span></button>)}
-    </div> : <div className={styles.tabs} aria-label="기도 목록 보기">
-      {tabs.map(tab => <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => onTabChange(tab.id)}>{tab.label}</button>)}
+    </div> : <div className={styles.tabs} role="group" aria-label="기도 목록 보기">
+      <button aria-pressed={!onlyPrayed} onClick={() => onOnlyPrayedChange(false)}>기도제목</button>
+      <button aria-pressed={onlyPrayed} onClick={() => onOnlyPrayedChange(true)}>내가 기도한</button>
     </div>}
     {count > 0 && <div className={styles.filterState}>필터 {count}개 적용 중<button onClick={onReset}>해제</button></div>}
     <dialog ref={dialogRef} className={styles.sheet} aria-labelledby="prayer-filter-title"
-      onCancel={event => { event.preventDefault(); setSheet(null); }}
       onClick={event => { if (event.target === event.currentTarget) {
         const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) setSheet(null);
+        if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) event.currentTarget.close();
       } }}>
-      <header className={styles.sheetHeader}><h2 id="prayer-filter-title" className={styles.sheetTitle}>{sheet === 'group' ? '어떤 그룹의 기도를 볼까요' : '필터'}</h2>
-        {sheet === 'filter' && <button className={styles.filterReset} onClick={onReset}>초기화</button>}
+      <header className={styles.sheetHeader}><h2 id="prayer-filter-title" className={styles.sheetTitle}>필터</h2>
+        <button className={styles.filterReset} onClick={onReset}>초기화</button>
       </header>
       <div className={styles.sheetBody}>
-      {sheet === 'group' ? <div className={styles.groupOptions}>{groups.map(item => <button key={item.id} aria-pressed={group === item.id} onClick={() => { onGroupChange(item.id); setSheet(null); }}>{item.name}{group === item.id && <PrayerIcon name="check" />}</button>)}</div>
-        : <><fieldset className={styles.field}><legend>주제 <small>하나라도 겹치면 보여요</small></legend><div className={styles.chips}>{categories.map(category => <button key={category} className={styles.chip} aria-pressed={selectedCategories.includes(category)} onClick={() => onCategoryToggle(category)}>{category}</button>)}</div></fieldset>
-          <fieldset className={styles.field}><legend>기간</legend><div className={styles.termSegments}>
-            <button aria-pressed={!term} onClick={() => { if (term) onTermToggle(term); }}>전체</button>
-            {terms.map(item => <button key={item.value} aria-pressed={term === item.value} onClick={() => { if (term !== item.value) onTermToggle(item.value); }}>{item.label}</button>)}
-          </div></fieldset>
-          <button className={styles.applyButton} onClick={() => setSheet(null)}>{resultCount === undefined ? '불러오는 중…' : `${resultCount}개 보기`}</button></>}
+        <fieldset className={styles.field}><legend>주제 <small>하나라도 겹치면 보여요</small></legend><div className={styles.chips}>{categories.map(category => <button key={category} className={styles.chip} aria-pressed={selectedCategories.includes(category)} onClick={() => onCategoryToggle(category)}>{category}</button>)}</div></fieldset>
+        <fieldset className={styles.field}><legend>기간</legend><div className={styles.termSegments}>
+          <button aria-pressed={!term} onClick={() => { if (term) onTermToggle(term); }}>전체</button>
+          {terms.map(item => <button key={item.value} aria-pressed={term === item.value} onClick={() => { if (term !== item.value) onTermToggle(item.value); }}>{item.label}</button>)}
+        </div></fieldset>
+        <button className={styles.applyButton} onClick={() => dialogRef.current?.close()}>{resultCount === undefined ? '불러오는 중…' : `${resultCount}개 보기`}</button>
       </div>
     </dialog>
   </>;

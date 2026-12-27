@@ -1,6 +1,6 @@
 .header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 16px 56px; border-bottom: 1px solid var(--prayer-border); background: #fffffff5; backdrop-filter: blur(12px); }
 .title { margin: 0; font-family: 'Noto Sans KR', system-ui, sans-serif; font-size: 16px; font-weight: 600; text-align: center; }
-.close { position: absolute; left: 16px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--prayer-ink); }
+.close { position: absolute; left: 16px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--app-color-icon); }
 .close:hover { background: #f4f6f5; }
 .fields { display: grid; gap: 28px; }
 .field { display: flex; flex-direction: column; }
@@ -16,7 +16,6 @@
 .fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 38px; padding: 8px 15px; border: 1px solid var(--prayer-border); border-radius: 999px; background: #fff; color: #666; cursor: pointer; font-size: 13px; line-height: 1.4; }
-.chip svg { width: 14px; height: 14px; }
 .chip:hover { border-color: #8dc5c1; }
 .selected { border-color: var(--prayer-primary) !important; background: #f0f8f7 !important; color: var(--prayer-primary); }
 .other { display: flex; flex-direction: column; margin-top: 16px; }
@@ -29,26 +28,22 @@
 .segment input, .visibility input, .chip input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .segment:has(input:focus-visible), .visibility:has(input:focus-visible), .chip:has(input:focus-visible) { outline: 2px solid var(--prayer-primary); outline-offset: 3px; }
 .hint { display: flex; align-items: center; gap: 6px; color: var(--prayer-muted); font-size: 11px; line-height: 1.7; margin: 10px 0 0; }
-.hint svg { width: 14px; height: 14px; flex-shrink: 0; }
 .visibilityList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .visibility { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 136px; padding: 16px; border: 1px solid var(--prayer-border); border-radius: 12px; background: #fff; cursor: pointer; }
 .visibility strong { display: block; font-size: 13px; font-weight: 600; }
 .visibility:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 .visibilityText { padding-right: 1px; }
-.icon { display: flex; color: #687975; }
-.selected .icon { color: var(--prayer-primary); }
+.calendar { margin-right: 4px; vertical-align: text-bottom; color: var(--app-color-icon-brand); }
 .radioMark { position: absolute; top: 17px; right: 15px; display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid #d7ddda; border-radius: 50%; }
 .selected .radioMark { border-color: var(--prayer-primary); }
 .radioMark > span { width: 8px; height: 8px; border-radius: 50%; background: var(--prayer-primary); }
 .visibilityDescription { display: block; font-size: 11px; line-height: 1.7; margin-top: 5px; color: var(--prayer-muted); word-break: keep-all; }
 .audience { padding: 18px; border: 1px solid #e0eeeb; border-radius: 12px; background: #f6faf9; font-size: 12px; }
 .audience strong { display: flex; align-items: center; gap: 7px; color: #4d6963; font-size: 12px; font-weight: 600; }
-.audience strong svg { width: 17px; height: 17px; }
 .audience p { margin: 9px 0 0; color: #6d7a76; font-size: 12px; line-height: 1.8; }
 .error { color: #b42318; font-size: 12px; margin: 6px 0 0; }
 .result { max-width: 440px; margin: 0 auto; padding: 64px 24px 40px; text-align: center; }
 .resultIcon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 50%; background: #e6f2f1; color: var(--prayer-primary); }
-.resultIcon svg { width: 30px; height: 30px; }
 .result h2 { margin: 0 0 20px; font-family: 'Noto Serif KR', serif; font-size: 24px; line-height: 1.6; }
 .result h3 { padding: 20px 0; border-top: 1px solid var(--prayer-border); border-bottom: 1px solid var(--prayer-border); font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
 .result p { color: var(--prayer-muted); font-size: 13px; line-height: 1.8; }
@@ -79,15 +74,16 @@
 
 /* Compact setting controls follow S-08a in the v4 planning prototype. */
 .publishSheet .visibilityList { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f2; }
-.publishSheet .visibility { flex: 1; min-width: 0; min-height: 40px; padding: 10px 2px; justify-content: center; align-items: center; gap: 0; border: 0; border-radius: 9px; background: transparent; text-align: center; }
+.publishSheet .visibility { flex: 1; min-width: 0; min-height: 40px; padding: 10px 2px; flex-direction: row; justify-content: center; align-items: center; gap: 4px; border: 0; border-radius: 9px; background: transparent; text-align: center; }
 .publishSheet .visibility strong { font-size: 12px; white-space: nowrap; }
 .publishSheet .visibility.selected { background: #fff !important; color: #222; box-shadow: 0 1px 4px #0000000d; }
-.publishSheet .visibility .icon, .publishSheet .radioMark { display: none; }
+.publishSheet .visibility svg { flex-shrink: 0; }
+.publishSheet .radioMark { display: none; }
 .publishSheet .visibilityDescription { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .publishSheet .segments { gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f2; }
 .publishSheet .segment { padding: 10px 4px; border: 0; border-radius: 9px; background: transparent; }
 .publishSheet .segmentSelected { background: #fff; color: #222; box-shadow: 0 1px 4px #0000000d; }
-@media (max-width: 350px) { .publishSheet .visibility strong { font-size: 11px; } }
+@media (max-width: 350px) { .publishSheet .visibility { flex-direction: column; gap: 2px; } }
 
 /* Exact S-08/S-08a token choices from _1__v4.html. */
 .header .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
