@@ -12,9 +12,6 @@ export function KakaoLoginButton() {
       fullWidth
       onClick={redirectToKakaoLogin}
     >
-      <span className={styles.kakaoIcon} aria-hidden="true">
-        ◉
-      </span>
       카카오로 시작하기
     </Button>
   );
