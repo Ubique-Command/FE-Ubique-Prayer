@@ -116,19 +116,19 @@ export function ConsentScreen() {
               </span>
               <span className={styles.allLabel}>모두 동의해요</span>
             </label>
-            {consentItems.map(({ name, label }) => (
-              <div key={name} className={styles.row}>
+            {consentItems.map((item) => (
+              <div key={item.name} className={styles.row}>
                 <label className={styles.itemControl}>
-                  <input type="checkbox" {...register(name)} />
+                  <input type="checkbox" {...register(item.name)} />
                   <span className={styles.checkmark}>
                     {/* <Icon name="check" size={14} strokeWidth={2.7} /> */}
                   </span>
-                  <span className={styles.itemLabel}>{label}</span>
+                  <span className={styles.itemLabel}>{item.label}</span>
                 </label>
                 <button
                   type="button"
                   className={styles.viewButton}
-                  onClick={() => setViewingConsent({ name, label })}
+                  onClick={() => setViewingConsent(item)}
                 >
                   보기
                 </button>
