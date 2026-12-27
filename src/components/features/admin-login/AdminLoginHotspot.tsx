@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { Button, Modal, Text, TextInput } from "@mantine/core";
+import { Icon } from "@/components/commons/Icon";
 import styles from "./AdminLoginHotspot.module.css";
 
 export function AdminLoginHotspot() {
@@ -71,7 +72,7 @@ export function AdminLoginHotspot() {
       styles={{ content: { border: "1px solid var(--app-color-border-strong)", borderRadius: 16, overflow: "hidden", boxShadow: "0 18px 60px rgba(34, 34, 34, 0.18)" }, body: { padding: 0 } }}
     >
       <section className={styles.dialog} aria-labelledby="admin-login-title">
-        <button type="button" className={styles.closeButton} aria-label="닫기" onClick={close}>×</button>
+        <button type="button" className={styles.closeButton} aria-label="닫기" onClick={close}><Icon name="close" /></button>
         <h2 id="admin-login-title" className={styles.title}>관리자 페이지</h2>
         <form className={styles.form} onSubmit={handleSubmit}>
           <TextInput

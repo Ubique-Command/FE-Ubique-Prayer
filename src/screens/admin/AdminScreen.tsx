@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, TextInput, Textarea } from "@mantine/core";
 import { createCommunityUnit, deleteAdminCell, getAdminErrorMessage, getCommunityUnits, importCommunityUnits, updateAdminCell, type AdminCommunityUnit } from "@/libs/apis/admin";
+import { Icon } from "@/components/commons/Icon";
 import styles from "./AdminScreen.module.css";
 
 const typeNames: Record<string, string> = { NEWCOMER: "새가족", CELL: "셀", MINISTRY: "사역팀", INTERCESSION: "중보기도팀" };
@@ -97,14 +98,14 @@ export function AdminScreen() {
           {unit.unitType === "CELL" && unit.status === "ACTIVE" && <div className={styles.actions}><button type="button" onClick={() => { setEditing(unit); setError(""); setNotice(""); }}>수정</button><button type="button" className={styles.delete} disabled={deleteMutation.isPending} onClick={() => { if (window.confirm(`‘${unit.name}’을(를) 비활성화할까요? 기존 이력은 보존됩니다.`)) deleteMutation.mutate(unit.unitId); }}>삭제</button></div>}
         </li>)}</ul>}
     </section>
-    {creating && <div className={styles.overlay} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCreating(false); }}><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="create-title"><button className={styles.close} type="button" onClick={() => setCreating(false)} aria-label="닫기">×</button><h2 id="create-title">조직 추가</h2><form onSubmit={create}>
+    {creating && <div className={styles.overlay} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCreating(false); }}><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="create-title"><button className={styles.close} type="button" onClick={() => setCreating(false)} aria-label="닫기"><Icon name="close" /></button><h2 id="create-title">조직 추가</h2><form onSubmit={create}>
       <label className={styles.fieldLabel} htmlFor="new-unit-type">조직 유형</label><select id="new-unit-type" name="unitType" value={newUnitType} onChange={event => setNewUnitType(event.target.value as AdminCommunityUnit["unitType"])}><option value="CELL">셀</option><option value="MINISTRY">사역팀</option><option value="INTERCESSION">중보기도팀</option><option value="NEWCOMER">새가족 그룹</option></select>
       <TextInput label="조직 이름" name="name" required maxLength={100} />
       {newUnitType === "CELL" && <><label className={styles.fieldLabel} htmlFor="new-cell-category">셀 분류</label><select id="new-cell-category" name="cellCategory" defaultValue="S"><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></>}
       <Textarea label="설명" name="description" autosize minRows={3} maxRows={6} />
       <div className={styles.formActions}><Button type="button" variant="default" onClick={() => setCreating(false)}>취소</Button><Button className={styles.primaryButton} type="submit" loading={createMutation.isPending}>추가</Button></div>
     </form></section></div>}
-    {editing && <div className={styles.overlay} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditing(null); }}><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="edit-title"><button className={styles.close} type="button" onClick={() => setEditing(null)} aria-label="닫기">×</button><h2 id="edit-title">셀 정보 수정</h2><form onSubmit={save}>
+    {editing && <div className={styles.overlay} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setEditing(null); }}><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="edit-title"><button className={styles.close} type="button" onClick={() => setEditing(null)} aria-label="닫기"><Icon name="close" /></button><h2 id="edit-title">셀 정보 수정</h2><form onSubmit={save}>
       <TextInput label="셀 이름" name="name" defaultValue={editing.name} required maxLength={100} />
       <label className={styles.fieldLabel} htmlFor="cell-category">셀 분류</label><select id="cell-category" name="cellCategory" defaultValue={editing.cellCategory ?? "S"}><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select>
       <Textarea label="설명" name="description" defaultValue={editing.description ?? ""} autosize minRows={3} maxRows={6} />

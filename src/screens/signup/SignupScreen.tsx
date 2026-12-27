@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
+import { Icon } from "@/components/commons/Icon";
 import {
   SignupCellSelector,
   SignupMemberFields,
@@ -128,7 +129,7 @@ export function SignupScreen() {
     <main className={styles.page}>
       <section className={styles.frame} aria-labelledby="signup-title">
         <header className={styles.nav}>
-          <Link className={styles.backButton} href="/consent" aria-label="약관 동의로 돌아가기">‹</Link>
+          <Link className={styles.backButton} href="/consent" aria-label="약관 동의로 돌아가기"><Icon name="back" /></Link>
           <Title id="signup-title" order={1} className={styles.navTitle}>소속 · 정보 입력</Title>
           <span className={styles.navSpacer} aria-hidden="true" />
         </header>

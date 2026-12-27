@@ -1,6 +1,6 @@
 import type { PrayerPost } from '@/types/prayerPost';
 import { formatPrayerDate } from '@/libs/utils/prayer-detail';
-import { PrayerIcon } from '@/components/features/prayer-posts/PrayerIcon';
+import { Icon } from '@/components/commons/Icon';
 import { visibilityLabels } from '@/libs/apis';
 import styles from './PrayerDetail.module.css';
 
@@ -12,7 +12,7 @@ export function PrayerDetailContent({ post, daysRemaining, onRecord }: Props) {
     <h1 className={styles.postTitle}>{post.title}</h1>
     <div className={styles.author}>
       {!post.isMine && <><span>{post.author}</span><span>·</span></>}
-      {(post.visibility === 'PRIVATE' || post.visibility === 'UNIT_LEADERS') && <PrayerIcon name="lock" />}
+      {(post.visibility === 'PRIVATE' || post.visibility === 'UNIT_LEADERS') && <Icon name="lock" />}
       <span>{post.visibility === 'UNIT_MEMBERS' ? post.group : post.visibility === 'UNIT_LEADERS' ? `${post.group} 셀리더만` : visibilityLabels[post.visibility]}</span>
       <span>·</span><span>{formatPrayerDate(post.createdAt)}</span><span>·</span>
       <span>{daysRemaining !== null && daysRemaining <= 0 ? '기간 종료' : `${post.endsOn.replaceAll('-', '.')}까지`}</span>
