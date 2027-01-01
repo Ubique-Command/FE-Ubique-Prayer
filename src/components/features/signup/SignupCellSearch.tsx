@@ -10,7 +10,7 @@ type SignupCellSearchProps = {
   cells: CommunityUnitOption[];
   isLoading: boolean;
   isError: boolean;
-  selectedUnitId: number;
+  selectedCellId: number;
   onSelect: (unitId: number) => void;
 };
 
