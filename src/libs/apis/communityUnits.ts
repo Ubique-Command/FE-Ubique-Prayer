@@ -4,7 +4,7 @@ export type CommunityUnitOption = {
   unitId: number;
   name: string;
   cellCategory: "S" | "A" | "B" | "C" | null;
-  unitType?: "NEWCOMER" | "CELL" | "MINISTRY" | "INTERCESSION";
+  unitType?: "NEWCOMER" | "CELL" | "MINISTRY" | "INTERCESSION" | "TEAM";
   status?: "ACTIVE" | "INACTIVE";
   description?: string | null;
 };
@@ -19,6 +19,7 @@ export type ModifyCellPayload = CreateActiveCellPayload & {
   unitId: number;
 };
 
+// 활성화된 셀 목록 조회
 export async function getActiveCells(): Promise<CommunityUnitOption[]> {
   const response = await apiClient.get<CommunityUnitOption[]>(
     "/api/community-units/cells",
@@ -27,6 +28,16 @@ export async function getActiveCells(): Promise<CommunityUnitOption[]> {
   return response.data;
 }
 
+// 활성화된 팀 목록 조회
+export async function getActiveTeams(): Promise<CommunityUnitOption[]> {
+  const response = await apiClient.get<CommunityUnitOption[]>(
+    "/api/community-units/teams",
+  );
+
+  return response.data;
+}
+
+// 활성화된 목회자 목록 조회
 export async function getActiveMinistries(): Promise<CommunityUnitOption[]> {
   const response = await apiClient.get<CommunityUnitOption[]>(
     "/api/community-units/ministries",
@@ -35,7 +46,6 @@ export async function getActiveMinistries(): Promise<CommunityUnitOption[]> {
   return response.data;
 }
 
-/** Creates exactly one active cell and returns the created cell. */
 export async function createActiveCell(
   payload: CreateActiveCellPayload,
 ): Promise<CommunityUnitOption> {
@@ -47,7 +57,6 @@ export async function createActiveCell(
   return response.data;
 }
 
-/** Updates exactly one active cell selected by unitId. */
 export async function modifyCell(
   payload: ModifyCellPayload,
 ): Promise<CommunityUnitOption> {

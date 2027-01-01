@@ -8,7 +8,7 @@ const adminClient = axios.create({
 });
 
 export type AdminCommunityUnit = CommunityUnitOption & {
-  unitType: "NEWCOMER" | "CELL" | "MINISTRY" | "INTERCESSION";
+  unitType: "NEWCOMER" | "CELL" | "MINISTRY" | "INTERCESSION" | "TEAM";
   status: "ACTIVE" | "INACTIVE";
   description: string | null;
 };
@@ -62,6 +62,7 @@ export function getAdminErrorMessage(error: unknown) {
     return typeof message === "string" ? message : "입력한 조직 정보를 확인해주세요.";
   }
   if (axios.isAxiosError(error) && error.response?.status === 404) return "셀 정보를 찾을 수 없어요. 목록을 새로고침해주세요.";
+  if (axios.isAxiosError(error) && error.response?.status === 413) return "CSV 파일은 2MB 이하로 선택해주세요.";
   if (axios.isAxiosError(error) && !error.response) return "서버에 연결하지 못했어요. 연결 상태를 확인해주세요.";
   return "요청을 처리하지 못했어요. 잠시 후 다시 시도해주세요.";
 }
