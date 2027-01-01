@@ -9,14 +9,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
 import { Icon } from "@/components/commons/Icon";
 import {
-  SignupCellSelector,
+  SignupCellSearch,
   SignupMemberFields,
-  SignupTeamSelector,
+  SignupTeamSearch,
 } from "@/components/features/signup";
 import { completeSignup, getSignupProfile } from "@/libs/apis";
-import { useActiveCells, useActiveMinistries } from "@/libs/queries/communityUnits";
+import { useActiveCells, useActiveTeams } from "@/libs/queries/communityUnits";
 import { formatPhoneNumber, signupFormSchema, type SignupFormValues } from "@/libs/utils/signup";
-import styles from "@/components/features/signup/Signup.module.css";
+import styles from "./SignupScreen.module.css";
 
 export function SignupScreen() {
   const router = useRouter();
@@ -28,7 +28,7 @@ export function SignupScreen() {
   const profileRequestRef = useRef<ReturnType<typeof getSignupProfile> | null>(null);
   // 소속 셀 목록 조회
   const { data: cells = [], isLoading: isCellsLoading, isError: isCellsError } = useActiveCells();
-  const { data: teams = [], isLoading: isTeamsLoading, isError: isTeamsError } = useActiveMinistries();
+  const { data: teams = [], isLoading: isTeamsLoading, isError: isTeamsError } = useActiveTeams();
   const {
     control,
     getValues,
@@ -105,7 +105,7 @@ export function SignupScreen() {
         name: values.name.trim(),
         phoneNumber: values.phone.replace(/\D/g, ""),
         birth: values.birth || null,
-        cellId: values.cellId,
+        unitId: values.cellId,
         teamIds: values.teamIds,
       });
       window.sessionStorage.setItem("ubique_access_token", tokens.accessToken);
@@ -130,24 +130,29 @@ export function SignupScreen() {
       <section className={styles.frame} aria-labelledby="signup-title">
         <header className={styles.nav}>
           <Link className={styles.backButton} href="/consent" aria-label="약관 동의로 돌아가기"><Icon name="back" /></Link>
-          <Title id="signup-title" order={1} className={styles.navTitle}>소속 · 정보 입력</Title>
           <span className={styles.navSpacer} aria-hidden="true" />
         </header>
         <form className={styles.content} onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className={styles.intro}>
-            <Title order={2} className={styles.title}>어느 셀에서<br />함께하고 있나요?</Title>
+            <Title order={2} className={styles.title}>어느 곳에서<br />함께하고 있나요?</Title>
           </div>
-          <SignupCellSelector
+          <SignupCellSearch
             cells={cells}
             isLoading={isCellsLoading}
             isError={isCellsError}
-            selectedUnitId={selectedCellId}
+            selectedCellId={selectedCellId}
             onSelect={(cellId) => {
               setValue("cellId", cellId, { shouldDirty: true, shouldValidate: true });
               setNotice("");
             }}
           />
-          <SignupTeamSelector teams={teams} selectedTeamIds={selectedTeamIds} isLoading={isTeamsLoading} isError={isTeamsError} onToggle={toggleTeam} />
+          <SignupTeamSearch
+            teams={teams}
+            selectedTeamIds={selectedTeamIds}
+            isLoading={isTeamsLoading}
+            isError={isTeamsError}
+            onToggle={toggleTeam}
+          />
           <SignupMemberFields register={register} errors={errors} onChange={() => setNotice("")} />
           {isProfileLoading && <Text role="status" className={styles.notice}>카카오 정보를 불러오는 중입니다.</Text>}
           {notice && <Text role="status" className={styles.notice}>{notice}</Text>}

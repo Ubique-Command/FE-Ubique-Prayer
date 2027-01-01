@@ -1,3 +1,3 @@
-export * from "./SignupCellSelector";
+export * from "./SignupCellSearch";
 export * from "./SignupMemberFields";
-export * from "./SignupTeamSelector";
+export * from "./SignupTeamSearch";

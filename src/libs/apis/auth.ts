@@ -21,7 +21,7 @@ export type SignupPayload = {
   name: string;
   phoneNumber: string;
   birth: string | null;
-  cellId: number;
+  unitId: number;
   teamIds: number[];
 };
 

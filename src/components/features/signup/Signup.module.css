@@ -131,3 +131,38 @@
   .content { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
   .footer { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
 }
+
+.cellSearchWrap { position: relative; }
+.cellSearchControl { position: relative; display: flex; align-items: center; min-height: 46px; border: 1px solid var(--app-color-border-strong); border-radius: 12px; background: #f5f5f4; }
+.cellSearchControl:focus-within { border-color: #50382f; box-shadow: 0 0 0 1px #50382f; }
+.cellSearchInput { width: 100%; min-height: 44px; padding: 10px 78px 10px 13px; border: 0; border-radius: 12px; outline: 0; background: transparent; color: var(--app-color-text); font: inherit; font-size: 14px; }
+.cellSearchInput::placeholder { color: var(--app-color-placeholder); }
+.cellSearchInput::-webkit-search-cancel-button { display: none; }
+.cellSearchClear, .cellSearchSubmit { position: absolute; right: 7px; display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--app-color-muted); cursor: pointer; }
+.cellSearchClear { right: 38px; font-size: 21px; }
+.cellSearchClear:hover, .cellSearchSubmit:hover { background: #e9e8e5; color: #50382f; }
+.cellSearchSubmit svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.cellSearchResults { position: absolute; z-index: 5; top: calc(100% + 5px); right: 0; left: 0; max-height: 240px; overflow-y: auto; border: 1px solid var(--app-color-border); border-radius: 12px; background: var(--app-color-white); box-shadow: 0 4px 16px rgb(23 25 23 / 9%); }
+.cellSearchOption { width: 100%; min-height: 42px; padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid var(--app-color-border); background: transparent; color: var(--app-color-text); text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
+.cellSearchOption:last-child { border-bottom: 0; }
+.cellSearchOption:hover, .cellSearchOption:focus-visible { outline: 0; background: #f5f5f4; }
+.cellSearchMeta { color: var(--app-color-muted); font-size: 12px; }
+.cellSearchEmpty { margin: 0; padding: 13px; color: var(--app-color-muted); font-size: 13px; }
+.teamSearchWrap { position: relative; }
+.teamSearchControl { position: relative; display: flex; align-items: center; min-height: 46px; border: 1px solid var(--app-color-border-strong); border-radius: 12px; background: #f5f5f4; }
+.teamSearchControl:focus-within { border-color: #50382f; box-shadow: 0 0 0 1px #50382f; }
+.teamSearchInput { width: 100%; min-height: 44px; padding: 10px 78px 10px 13px; border: 0; border-radius: 12px; outline: 0; background: transparent; color: var(--app-color-text); font: inherit; font-size: 14px; }
+.teamSearchInput::placeholder { color: var(--app-color-placeholder); }
+.teamSearchInput::-webkit-search-cancel-button { display: none; }
+.teamSearchClear, .teamSearchSubmit { position: absolute; right: 7px; display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--app-color-muted); cursor: pointer; }
+.teamSearchClear { right: 38px; }
+.teamSearchClear:hover, .teamSearchSubmit:hover { background: #e9e8e5; color: #50382f; }
+.teamSearchResults { position: absolute; z-index: 5; top: calc(100% + 5px); right: 0; left: 0; max-height: 220px; overflow-y: auto; border: 1px solid var(--app-color-border); border-radius: 12px; background: var(--app-color-white); box-shadow: 0 4px 16px rgb(23 25 23 / 9%); }
+.teamSearchOption { width: 100%; min-height: 42px; padding: 9px 13px; display: flex; align-items: center; border: 0; border-bottom: 1px solid var(--app-color-border); background: transparent; color: var(--app-color-text); text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
+.teamSearchOption:last-child { border-bottom: 0; }
+.teamSearchOption:hover, .teamSearchOption:focus-visible { outline: 0; background: #f5f5f4; }
+.teamSearchEmpty { margin: 0; padding: 13px; color: var(--app-color-muted); font-size: 13px; }
+.teamSelectedList { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.teamSelectedChip { min-height: 31px; padding: 3px 5px 3px 11px; display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 12px; background: #f2f2f0; color: #505650; font-size: 12.5px; font-weight: 650; }
+.teamRemove { width: 23px; height: 23px; padding: 3px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #747b76; cursor: pointer; }
+.teamRemove:hover { background: #e9e8e5; color: #50382f; }

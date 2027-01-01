@@ -8,7 +8,7 @@ import { createCommunityUnit, deleteAdminCell, getAdminErrorMessage, getCommunit
 import { Icon } from "@/components/commons/Icon";
 import styles from "./AdminScreen.module.css";
 
-const typeNames: Record<string, string> = { NEWCOMER: "새가족", CELL: "셀", MINISTRY: "사역팀", INTERCESSION: "중보기도팀" };
+const typeNames: Record<string, string> = { NEWCOMER: "새가족", CELL: "셀", MINISTRY: "사역자", INTERCESSION: "중보기도", TEAM: "팀" };
 
 export function AdminScreen() {
   const router = useRouter();
@@ -30,7 +30,7 @@ export function AdminScreen() {
 
   const unitsQuery = useQuery({ queryKey: ["admin", "community-units"], queryFn: getCommunityUnits, enabled: ready });
   const units = useMemo(() => (unitsQuery.data ?? []).filter(unit =>
-    filter === "ALL" || (filter === "CELL" ? unit.unitType === "CELL" : unit.unitType !== "CELL")), [filter, unitsQuery.data]);
+    filter === "ALL" || (filter === "CELL" ? unit.unitType === "CELL" : unit.unitType === "TEAM")), [filter, unitsQuery.data]);
   const createMutation = useMutation({
     mutationFn: createCommunityUnit,
     onSuccess: async () => { setCreating(false); setError(""); setNotice("조직을 추가했어요."); await queryClient.invalidateQueries({ queryKey: ["admin", "community-units"] }); },
@@ -90,7 +90,7 @@ export function AdminScreen() {
         <div className={styles.panelActions}><div className={styles.filters} aria-label="조직 필터"><button type="button" aria-pressed={filter === "ALL"} onClick={() => setFilter("ALL")}>전체</button><button type="button" aria-pressed={filter === "CELL"} onClick={() => setFilter("CELL")}>셀</button><button type="button" aria-pressed={filter === "TEAM"} onClick={() => setFilter("TEAM")}>팀</button></div><button className={styles.addButton} type="button" onClick={() => { setCreating(true); setError(""); setNotice(""); }}>조직 추가</button></div>
       </div>
       {notice && <p className={styles.notice} role="status">{notice}</p>}{error && <p className={styles.error} role="alert">{error}</p>}
-      <div className={styles.uploadRow}><div><strong>CSV로 여러 조직 등록</strong><p>unitType, name, cellCategory, description 순서로 작성해주세요. CSV 등록은 전체 행이 유효할 때 반영돼요.</p></div><div className={styles.uploadControls}><a href="data:text/csv;charset=utf-8,%EF%BB%BFunitType%2Cname%2CcellCategory%2Cdescription%0ACELL%2C%EC%83%98%ED%94%8C%20%EC%85%80%2CS%2C%0AMINISTRY%2C%EC%B0%AC%EC%96%91%ED%8C%80%2C%2C" download="community-units-template.csv">양식 받기</a><input ref={csvInput} type="file" accept=".csv,text/csv" aria-label="조직 CSV 파일 선택" onChange={event => setCsvFile(event.target.files?.[0] ?? null)} /><button className={styles.primaryButton} type="button" disabled={!csvFile || importMutation.isPending} onClick={() => csvFile && importMutation.mutate(csvFile)}>{importMutation.isPending ? "등록 중…" : "CSV 업로드"}</button></div></div>
+      <div className={styles.uploadRow}><div><strong>CSV로 여러 조직 등록</strong><p>unitType, name, cellCategory, description 순서로 작성해주세요. CSV 등록은 전체 행이 유효할 때 반영돼요.</p></div><div className={styles.uploadControls}><a href="data:text/csv;charset=utf-8,%EF%BB%BFunitType%2Cname%2CcellCategory%2Cdescription%0ACELL%2C%EC%83%98%ED%94%8C%20%EC%85%80%2CS%2C%0ATEAM%2C%EC%83%98%ED%94%8C%20%ED%8C%80%2C%2C" download="community-units-template.csv">양식 받기</a><input ref={csvInput} type="file" accept=".csv,text/csv" aria-label="조직 CSV 파일 선택" onChange={event => setCsvFile(event.target.files?.[0] ?? null)} /><button className={styles.primaryButton} type="button" disabled={!csvFile || importMutation.isPending} onClick={() => csvFile && importMutation.mutate(csvFile)}>{importMutation.isPending ? "등록 중…" : "CSV 업로드"}</button></div></div>
       {unitsQuery.isLoading ? <p className={styles.empty}>조직 정보를 불러오고 있어요.</p> : unitsQuery.isError ? <div className={styles.empty}><p>{getAdminErrorMessage(unitsQuery.error)}</p><button type="button" onClick={() => void unitsQuery.refetch()}>다시 불러오기</button></div> : units.length === 0 ? <p className={styles.empty}>표시할 조직이 없어요.</p> :
         <ul className={styles.list}>{units.map(unit => <li className={styles.row} key={unit.unitId}>
           <div className={styles.unitInfo}><div className={styles.unitTitle}><strong>{unit.name}</strong><span className={styles.badge}>{typeNames[unit.unitType ?? ""] ?? unit.unitType ?? "조직"}</span><span className={`${styles.status} ${unit.status === "ACTIVE" ? styles.active : ""}`}>{unit.status === "ACTIVE" ? "활성" : "비활성"}</span></div>
@@ -99,7 +99,7 @@ export function AdminScreen() {
         </li>)}</ul>}
     </section>
     {creating && <div className={styles.overlay} role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCreating(false); }}><section className={styles.editor} role="dialog" aria-modal="true" aria-labelledby="create-title"><button className={styles.close} type="button" onClick={() => setCreating(false)} aria-label="닫기"><Icon name="close" /></button><h2 id="create-title">조직 추가</h2><form onSubmit={create}>
-      <label className={styles.fieldLabel} htmlFor="new-unit-type">조직 유형</label><select id="new-unit-type" name="unitType" value={newUnitType} onChange={event => setNewUnitType(event.target.value as AdminCommunityUnit["unitType"])}><option value="CELL">셀</option><option value="MINISTRY">사역팀</option><option value="INTERCESSION">중보기도팀</option><option value="NEWCOMER">새가족 그룹</option></select>
+      <label className={styles.fieldLabel} htmlFor="new-unit-type">조직 유형</label><select id="new-unit-type" name="unitType" value={newUnitType} onChange={event => setNewUnitType(event.target.value as AdminCommunityUnit["unitType"])}><option value="CELL">셀</option><option value="TEAM">팀</option><option value="MINISTRY">사역자</option><option value="INTERCESSION">중보기도</option><option value="NEWCOMER">새가족 그룹</option></select>
       <TextInput label="조직 이름" name="name" required maxLength={100} />
       {newUnitType === "CELL" && <><label className={styles.fieldLabel} htmlFor="new-cell-category">셀 분류</label><select id="new-cell-category" name="cellCategory" defaultValue="S"><option value="S">S</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></>}
       <Textarea label="설명" name="description" autosize minRows={3} maxRows={6} />
