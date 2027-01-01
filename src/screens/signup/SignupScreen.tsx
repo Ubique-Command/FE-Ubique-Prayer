@@ -140,7 +140,7 @@ export function SignupScreen() {
             cells={cells}
             isLoading={isCellsLoading}
             isError={isCellsError}
-            selectedUnitId={selectedCellId}
+            selectedCellId={selectedCellId}
             onSelect={(cellId) => {
               setValue("cellId", cellId, { shouldDirty: true, shouldValidate: true });
               setNotice("");
