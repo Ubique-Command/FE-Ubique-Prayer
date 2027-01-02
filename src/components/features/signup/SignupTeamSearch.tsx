@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useMemo, useRef, useState } from "react";
-import { Icon } from "@/components/commons/Icon";
-import type { CommunityUnitOption } from "@/libs/apis/communityUnits";
-import styles from "./Signup.module.css";
+import { useMemo, useRef, useState } from 'react';
+import { Icon } from '@/components/commons/Icon';
+import type { CommunityUnitOption } from '@/libs/apis/communityUnits';
+import styles from './Signup.module.css';
 
 type SignupTeamSearchProps = {
   teams: CommunityUnitOption[];
@@ -14,13 +14,13 @@ type SignupTeamSearchProps = {
 };
 
 export function SignupTeamSearch({
-  teams, 
-  selectedTeamIds, 
-  isLoading, 
-  isError, 
+  teams,
+  selectedTeamIds,
+  isLoading,
+  isError,
   onToggle,
 }: SignupTeamSearchProps) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   // 선택된 ID 순서대로 팀 이름을 찾아 검색창 아래 칩으로 표시한다.
@@ -37,12 +37,12 @@ export function SignupTeamSearch({
   function selectTeam(team: CommunityUnitOption) {
     if (selectedTeamIds.includes(team.unitId)) return;
     onToggle(team.unitId);
-    setQuery("");
+    setQuery('');
     setIsOpen(false);
   }
 
   function clearSearch() {
-    setQuery("");
+    setQuery('');
     setIsOpen(false);
     inputRef.current?.focus();
   }
@@ -50,13 +50,18 @@ export function SignupTeamSearch({
   return (
     <section className={styles.group} aria-labelledby="team-label">
       <div className={styles.labelRow}>
-        <h2 id="team-label" className={styles.label}>소속 팀</h2>
-        <span className={styles.optional}>선택</span>
+        <h2 id="team-label" className={styles.label}>
+          소속 사역팀
+        </h2>
       </div>
       {isLoading ? (
-        <p role="status" className={styles.help}>팀 목록을 불러오는 중입니다.</p>
+        <p role="status" className={styles.help}>
+          팀 목록을 불러오는 중입니다.
+        </p>
       ) : isError ? (
-        <p role="alert" className={styles.help}>팀 목록을 불러오지 못했습니다.</p>
+        <p role="alert" className={styles.help}>
+          팀 목록을 불러오지 못했습니다.
+        </p>
       ) : teams.length === 0 ? (
         <p className={styles.help}>선택할 수 있는 활성 사역팀이 없어요.</p>
       ) : (
@@ -67,6 +72,7 @@ export function SignupTeamSearch({
               id="signup-team-search"
               className={styles.teamSearchInput}
               type="search"
+              role="combobox"
               value={query}
               placeholder="사역팀을 검색해주세요"
               autoComplete="off"
@@ -83,7 +89,7 @@ export function SignupTeamSearch({
                 setIsOpen(Boolean(value.trim()));
               }}
               onKeyDown={(event) => {
-                if (event.key !== "Enter") return;
+                if (event.key !== 'Enter') return;
                 event.preventDefault();
                 if (matches[0]) selectTeam(matches[0]);
                 else setIsOpen(Boolean(query.trim()));
@@ -147,7 +153,7 @@ export function SignupTeamSearch({
                   <button
                     type="button"
                     className={styles.teamRemove}
-                    aria-label={team.name + " 선택 해제"}
+                    aria-label={team.name + ' 선택 해제'}
                     onClick={() => onToggle(team.unitId)}
                   >
                     <Icon name="close" size={13} />

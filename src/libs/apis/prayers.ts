@@ -1,41 +1,156 @@
 import { apiClient } from './client';
 import type { ApiResponse } from '@/types/api';
-import type { AnswerNews, ApiPage, ApiPost, PrayerDetail, PrayerHeart, PrayerListParams, PrayerOptions, PrayerReaction, PrayerWrite, PrayerCellSummary, PrayerCellMember } from '@/types/prayerApi';
+import type {
+  ApiPage,
+  ApiPost,
+  PrayerComment,
+  PrayerDetail,
+  PrayerDetailResponse,
+  PrayerListParams,
+  PrayerOptions,
+  PrayerWrite,
+  PrayerReaction,
+  Member,
+  Notices,
+} from '@/types/prayerApi';
+
+const root = '/api/prayers';
+
+const path = (id: string | number) =>
+  root + '/' + encodeURIComponent(id);
+
+function normalizePrayerDetail(
+  data: PrayerDetailResponse,
+): PrayerDetail {
+  return {
+    ...data,
+    updates: data.updates ?? [],
+    comments: data.comments ?? [],
+  };
+}
 
 export const prayerApi = {
-  async cells(signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<PrayerCellSummary[]>>('/api/prayers/cells', { signal })).data.data;
-  },
-  async cellMembers(id: number, signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<PrayerCellMember[]>>(`/api/prayers/cells/${id}/members`, { signal })).data.data;
-  },
   async options(signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<PrayerOptions>>('/api/prayers/options', { signal })).data.data;
+    return (
+      await apiClient.get<ApiResponse<PrayerOptions>>(
+        root + '/options',
+        { signal },
+      )
+    ).data.data;
   },
-  async list(params: PrayerListParams, page: number, signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<ApiPage<ApiPost>>>('/api/prayers', {
-      signal, params: { ...params, categories: params.categories?.length ? params.categories.join(',') : undefined, page, size: 20 },
-    })).data.data;
+
+  async list(
+    params: PrayerListParams,
+    page: number,
+    signal?: AbortSignal,
+    size = 20,
+  ) {
+    return (
+      await apiClient.get<ApiResponse<ApiPage<ApiPost>>>(root, {
+        signal,
+        params: {
+          ...params,
+          categories: params.categories?.join(',') || undefined,
+          page,
+          size,
+        },
+      })
+    ).data.data;
   },
+
+  async members(
+    { unitId, term, categories }: PrayerListParams,
+    signal: AbortSignal,
+  ) {
+    return (
+      await apiClient.get<ApiResponse<Member[]>>(
+        root + '/groups/' + unitId + '/members',
+        {
+          signal,
+          params: {
+            term,
+            categories: categories?.join(',') || undefined,
+          },
+        },
+      )
+    ).data.data;
+  },
+
+  async notices(signal: AbortSignal) {
+    return (
+      await apiClient.get<ApiResponse<Notices>>(
+        root + '/notices',
+        { signal },
+      )
+    ).data.data;
+  },
+
   async detail(id: string, signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<PrayerDetail>>(`/api/prayers/${encodeURIComponent(id)}`, { signal })).data.data;
+    const { data } = await apiClient.get<
+      ApiResponse<PrayerDetailResponse>
+    >(path(id), { signal });
+
+    return normalizePrayerDetail(data.data);
   },
+
   async create(body: PrayerWrite) {
-    return (await apiClient.post<ApiResponse<PrayerDetail>>('/api/prayers', body)).data.data;
+    const { data } = await apiClient.post<
+      ApiResponse<PrayerDetailResponse>
+    >(root, body);
+
+    return normalizePrayerDetail(data.data);
   },
+
   async edit(id: string, body: PrayerWrite) {
-    return (await apiClient.put<ApiResponse<PrayerDetail>>(`/api/prayers/${encodeURIComponent(id)}`, body)).data.data;
+    const { data } = await apiClient.put<
+      ApiResponse<PrayerDetailResponse>
+    >(path(id), body);
+
+    return normalizePrayerDetail(data.data);
   },
+
   async pray(id: string) {
-    return (await apiClient.post<ApiResponse<PrayerReaction>>(`/api/prayers/${encodeURIComponent(id)}/prayers`)).data.data;
+    return (
+      await apiClient.post<ApiResponse<PrayerReaction>>(
+        path(id) + '/prayers',
+      )
+    ).data.data;
   },
-  async sendHeart(id: string, message: string) {
-    return (await apiClient.post<ApiResponse<PrayerHeart>>(`/api/prayers/${encodeURIComponent(id)}/hearts`, { message })).data.data;
+
+  async comment(
+    id: string,
+    content: string,
+    requestId: string,
+  ) {
+    return (
+      await apiClient.post<ApiResponse<PrayerComment>>(
+        path(id) + '/comments',
+        { content, requestId },
+      )
+    ).data.data;
   },
-  async hearts(id: string, page: number, signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<ApiPage<PrayerHeart>>>(`/api/prayers/${encodeURIComponent(id)}/hearts`, { signal, params: { page, size: 20 } })).data.data;
+
+  async read(id: string, throughId: number) {
+    await apiClient.put(
+      path(id) + '/comments/read',
+      { throughId },
+    );
   },
-  async answerNews(signal?: AbortSignal) {
-    return (await apiClient.get<ApiResponse<AnswerNews>>('/api/prayers/answer-news', { signal })).data.data;
+
+  async answer(post: ApiPost, answered: boolean) {
+    const { data } = await apiClient.put<
+      ApiResponse<PrayerDetailResponse>
+    >(path(post.id) + '/answer', {
+      answered,
+      version: post.version,
+    });
+
+    return normalizePrayerDetail(data.data);
+  },
+
+  async remove(post: ApiPost) {
+    await apiClient.delete(path(post.id), {
+      params: { version: post.version },
+    });
   },
 };

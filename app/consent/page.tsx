@@ -1,5 +1,2 @@
-import { ConsentScreen } from "@/screens/consent";
-
-export default function ConsentPage() {
-  return <ConsentScreen />;
-}
+// Legacy OAuth callbacks may still arrive here with a signup ticket in the fragment.
+export { SignupScreen as default } from "@/screens/signup";

@@ -15,7 +15,7 @@ export function EntryScreen() {
             <span className={styles.quoteLine}>합심하여 무슨 일이든지 구하면,</span>
             <span className={styles.quoteLine}>하늘에 계신 내 아버지께서</span>
             <span className={styles.quoteLine}>그들에게 이루어 주실 것이다.</span>
-            <span className={styles.verse}>마태복음 18:19</span>
+            <span className={styles.verse}>(마태복음 18:19)</span>
           </Title>
         </Stack>
         <Stack gap={5} className={styles.actions}>

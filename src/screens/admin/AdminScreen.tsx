@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, TextInput, Textarea } from "@mantine/core";
@@ -10,10 +10,19 @@ import styles from "./AdminScreen.module.css";
 
 const typeNames: Record<string, string> = { NEWCOMER: "새가족", CELL: "셀", MINISTRY: "사역자", INTERCESSION: "중보기도", TEAM: "팀" };
 
+function subscribeAdminSession(notify: () => void) {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
+}
+
 export function AdminScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [ready, setReady] = useState(false);
+  const ready = useSyncExternalStore(
+    subscribeAdminSession,
+    () => Boolean(window.sessionStorage.getItem("ubique_admin_token")),
+    () => false,
+  );
   const [filter, setFilter] = useState<"ALL" | "CELL" | "TEAM">("ALL");
   const [creating, setCreating] = useState(false);
   const [newUnitType, setNewUnitType] = useState<AdminCommunityUnit["unitType"]>("CELL");
@@ -25,7 +34,6 @@ export function AdminScreen() {
 
   useEffect(() => {
     if (!window.sessionStorage.getItem("ubique_admin_token")) router.replace("/");
-    else setReady(true);
   }, [router]);
 
   const unitsQuery = useQuery({ queryKey: ["admin", "community-units"], queryFn: getCommunityUnits, enabled: ready });

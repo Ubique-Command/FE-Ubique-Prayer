@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getAccessToken, getTokenSource, notifyAuthenticationExpired } from '@/libs/auth/session';
+import { getAccessToken, notifyAuthenticationExpired } from '@/libs/auth/session';
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -7,18 +7,24 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
-apiClient.interceptors.request.use(config => {
+apiClient.interceptors.request.use((config) => {
   // Auth endpoints use their existing signup ticket / refresh cookie contract.
-  if (config.url?.startsWith('/api/auth/')) return config;
-  const token = getAccessToken() ?? (typeof window !== 'undefined' ? window.sessionStorage.getItem('ubique_access_token') : null);
+  if (['/api/auth/refresh', '/api/auth/signup', '/api/auth/signup-profile'].includes(config.url ?? ''))
+    return config;
+  const token =
+    getAccessToken() ??
+    (typeof window !== 'undefined' ? window.sessionStorage.getItem('ubique_access_token') : null);
   if (token) config.headers.Authorization = `Bearer ${token}`;
-  if (process.env.NODE_ENV === 'development' && getAccessToken() && getTokenSource() === 'development') config.withCredentials = false;
+  if (config.url?.startsWith('/api/prayers')) config.withCredentials = false;
   return config;
 });
-apiClient.interceptors.response.use(response => response, error => {
-  if (axios.isAxiosError(error) && error.response?.status === 401) notifyAuthenticationExpired();
-  return Promise.reject(error);
-});
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) notifyAuthenticationExpired();
+    return Promise.reject(error);
+  },
+);
 export function getApiErrorCode(error: unknown): string | undefined {
   return axios.isAxiosError(error) ? error.response?.data?.error?.code : undefined;
 }
@@ -29,5 +35,6 @@ export function getApiErrorMessage(error: unknown) {
   if (error.response.status === 404) return '기도제목이 없거나 볼 수 없는 기도제목이에요.';
   if (error.response.status === 403) return '이 작업을 할 수 있는 권한이 없어요.';
   return typeof error.response.data?.error?.message === 'string'
-    ? error.response.data.error.message : '요청을 처리하지 못했어요. 다시 시도해주세요.';
+    ? error.response.data.error.message
+    : '요청을 처리하지 못했어요. 다시 시도해주세요.';
 }

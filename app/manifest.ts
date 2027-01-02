@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Ubique Prayer",
-    short_name: "Ubique Prayer",
+    name: "PRAYFUL",
+    short_name: "PRAYFUL",
     description: "함께 기도하는 공간",
     lang: "ko",
     start_url: "/",

@@ -6,7 +6,7 @@
   color: var(--app-color-text);
 }
 .frame {
-  width: min(100%, 393px);
+  width: 100%;
   min-height: 100dvh;
   padding: max(80px, 10vh) clamp(14px, 5.6vw, 22px) 20px;
   display: flex;

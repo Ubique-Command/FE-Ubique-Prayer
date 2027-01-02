@@ -1,1 +1,1 @@
-export { usePrayerFiltersStore } from './filters';
+export { useBoard } from './filters';

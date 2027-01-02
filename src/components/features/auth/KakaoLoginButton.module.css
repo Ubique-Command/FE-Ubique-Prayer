@@ -1,5 +1,7 @@
 .kakaoButton {
   min-height: 49px;
+  width: 100%;
+  cursor: pointer;
   border-radius: 14px;
   border: 0;
   background: var(--app-color-kakao);
@@ -10,4 +12,4 @@
 
 .kakaoButton:hover { background: var(--app-color-kakao-hover); }
 .kakaoButton:focus-visible { outline: 2px solid var(--app-color-text); outline-offset: 2px; }
-.kakaoIcon { margin-right: 6px; vertical-align: middle; }
+.loginError { color: #a13328; font-size: 13px; text-align: center; margin: 0 0 8px; }

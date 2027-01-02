@@ -1,84 +1,134 @@
-.page { 
-    min-height: 100dvh; 
-    display: flex;
-    justify-content: center; 
-    background: var(--app-color-page); 
-    color: var(--app-color-text); 
+.page {
+  display: flex;
+  justify-content: center;
+  color: var(--app-color-text);
+  background: var(--app-color-page);
+  word-break: keep-all;
 }
-
 .frame {
-  width: min(100%, 393px);
-  min-height: 100dvh;
-  padding: max(80px, 10vh) clamp(14px, 5.6vw, 22px) 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  background: var(--app-color-surface);
+  background: white;
+  width: min(100%, var(--app-mobile-width));
+  height: 100vh;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
 }
-
-.nav { 
-    height: 50px; 
-    flex: none; 
-    padding: 0 12px; 
-    display: flex; 
-    align-items: top;
+.nav {
+  flex: none;
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  text-align: center;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 700;
+  padding: 0 10px;
 }
-
-.backButton { 
-    width: 44px; 
-    height: 44px; 
-    display: grid; 
-    place-items: center; 
-    border-radius: 12px; 
-    color: var(--app-color-text); 
-    font-size: 24px; 
-    line-height: 1; 
-    text-decoration: none; 
+.backButton {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
-.backButton:hover { background: var(--app-color-fill); }
-
-
-.title { 
-    margin: 0; 
-    color: var(--app-color-text); 
-    font-family: var(--app-font-serif); 
-    font-size: 24px; 
-    font-weight: 700; 
-    line-height: 1.4;
+.content {
+  min-height: 0;
+  padding: 16px 22px 36px;
+  flex: 1;
+  overflow-y: auto;
 }
-
-.description { 
-    margin: 10px 0 0; 
-    color: var(--app-color-muted); 
-    font-size: 14px; 
-    line-height: 0.6; 
+.title {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.45;
+  letter-spacing: -0.045em;
+  font-weight: 750;
 }
-
-.content { flex: 1; padding: 8px 24px 0; overflow-y: auto; display: flex; flex-direction: column; }
-
-.footer { position: sticky; bottom: 0; margin-top: auto; padding: 40px 0 26px; background: linear-gradient(transparent, var(--app-color-surface) 28%); }
-
-.submitButton { 
-    min-height: 48px; 
-    width: 100%;
-    border: 0;
-    border-radius: 14px; 
-    background:  #50382F;
-    color: #fff;
-    font-size: 15px; 
-    font-weight: 700; 
+.description {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--app-color-muted);
+  margin: 8px 0 0;
 }
-.submitButton:hover { background: var(--app-color-brand-soft); }
-.submitButton:disabled { 
-    min-height: 48px; 
-    width: 100%;
-    border: 0;
-    border-radius: 14px; 
-    background: #D4D8D5;
-    color: #fff;
-    font-size: 15px; 
-    font-weight: 700; 
-    opacity: 1; 
+.hint,
+.error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--app-color-muted);
+  line-height: 1.55;
 }
-
-@media (max-width: 420px) { .frame { width: 100%; height: 100dvh; min-height: 640px; } .footer { padding-bottom: max(26px, env(safe-area-inset-bottom)); } }
+.error {
+  color: #a13328;
+}
+.field {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.field input {
+  font-size: 15px;
+  padding: 0 14px;
+  height: 48px;
+  border: 1px solid transparent;
+  font-weight: 400;
+  border-radius: 12px;
+  background: #f5f5f4;
+  color: inherit;
+}
+.field input:focus {
+  border-color: #50382f;
+  outline: none;
+}
+.field input:read-only {
+  color: #686c68;
+}
+.footer {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 12px 22px max(22px, env(safe-area-inset-bottom));
+}
+.submitButton,
+.outline {
+  cursor: pointer;
+  border: 1px solid #50382f;
+  flex: 1;
+  min-height: 50px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 15px;
+  background: #50382f;
+  color: white;
+}
+.outline {
+  background: white;
+  color: #50382f;
+}
+.submitButton:disabled {
+  background: #d4d8d5;
+  border-color: transparent;
+  cursor: default;
+}
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.done p {
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.65;
+}
